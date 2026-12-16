@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+team/data/
+*.npz
+zone_axis_runs*/

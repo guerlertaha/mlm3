@@ -1,0 +1,175 @@
+"""Building blocks for challenge 3.11 (AutoScript calls only; no twin truth)."""
+import math, time, json
+import numpy as np
+from autoscript_tem_microscope_client.enumerations import CameraType
+from autoscript_tem_microscope_client.structures import StagePosition
+
+FULL_WELL, DAMAGE = 2500.0, 1e5
+
+def set_mag(m, nominal):
+    mags = list(m.optics.magnification.available_values)
+    m.optics.magnification.value = min(mags, key=lambda v: abs(math.log(v.nominal / nominal)))
+
+def shot(m, n=512, t=0.2):
+    img = m.acquisition.acquire_camera_image(CameraType.BM_CETA, n, t)
+    return img.data.astype(float), img.metadata.binary_result.pixel_size.x
+
+def xcorr_shift(a, b):
+    """Shift (rows, cols) of a relative to b, by phase correlation with a Hann window."""
+    w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
+    A = np.fft.fft2((a - a.mean()) * w); B = np.fft.fft2((b - b.mean()) * w)
+    R = A * np.conj(B); R /= np.abs(R) + 1e-9
+    c = np.abs(np.fft.ifft2(R))
+    from scipy.ndimage import gaussian_filter
+    c = gaussian_filter(np.fft.fftshift(c), 1.5)
+    i = np.unravel_index(np.argmax(c), c.shape)
+    return np.array([i[0] - c.shape[0] // 2, i[1] - c.shape[1] // 2], float)
+
+def move_rel(m, dx=0.0, dy=0.0, dz=0.0):
+    p = m.specimen.stage.position
+    m.specimen.stage.absolute_move(StagePosition(x=p.x + dx, y=p.y + dy, z=p.z + dz))
+
+def tilt_to(m, a_deg=None, b_deg=None):
+    kw = {}
+    if a_deg is not None: kw["a"] = math.radians(a_deg)
+    if b_deg is not None: kw["b"] = math.radians(b_deg)
+    m.specimen.stage.absolute_move(StagePosition(**kw))
+
+def walk_under_tilt(m, dtilt_deg, mag, n=512, t=1.0, defocus_um=-8.0):
+    """Picture shift (m, 2-vector) between alpha0-dt and alpha0+dt on defocused frames; stage back at alpha0."""
+    a0 = math.degrees(m.specimen.stage.position.a)
+    tilt_to(m, a_deg=a0 - dtilt_deg); im0, px = search_shot(m, mag, defocus_um, n, t)
+    tilt_to(m, a_deg=a0 + dtilt_deg); im1, _ = search_shot(m, mag, defocus_um, n, t)
+    tilt_to(m, a_deg=a0 - dtilt_deg); tilt_to(m, a_deg=a0)
+    return xcorr_shift(im1, im0) * px
+
+def eucentric_height(m, log=print,
+                     ladder=((20000, 0.3, 10e-6), (46000, 1.0, 3e-6), (46000, 1.0, 3e-6), (94000, 2.0, 2e-6),
+                             (94000, 2.0, 2e-6)), tries=3):
+    """At each rung: walk d0 at the present height, then at +dz and -dz. g = (d+ - d-)/(2 dz) is the walk per
+    metre of height (direction and sign included), so the height error is z = (d0 . g)/(g . g) and the
+    stage goes by -z. No sign guessing; the known moves calibrate each rung."""
+    for mag, dt, dz in ladder:
+      for _ in range(tries):
+        d0 = walk_under_tilt(m, dt, mag)
+        move_rel(m, dz=+dz); dp = walk_under_tilt(m, dt, mag)
+        move_rel(m, dz=-2 * dz); dm = walk_under_tilt(m, dt, mag)
+        move_rel(m, dz=+dz)
+        g = (dp - dm) / (2 * dz)
+        gg = float(g @ g)
+        expect = 2 * math.sin(math.radians(dt))
+        if not (0.6 * expect < math.sqrt(max(gg, 0)) < 1.6 * expect):
+            log("  eucentric %d x tilt %.1f: |g| %.3f off (expected %.3f): retry" % (mag, dt, math.sqrt(max(gg, 0)), expect))
+            continue
+        z = float(d0 @ g) / gg
+        log("  eucentric %d x tilt %.1f: |g| %.3f, height error %.2f um" % (mag, dt, math.sqrt(gg), z * 1e6))
+        move_rel(m, dz=-z)
+        break
+    return True
+
+def _contrast(m, n=512, t=1.0):
+    im, _ = shot(m, n, t); im = im[64:-64, 64:-64]
+    return im.std() / max(im.mean(), 1e-9)
+
+def z_focus(m, mag=94000, log=print):
+    """Eucentric height = stage Z of minimum image contrast at the standard objective focus (1 s frames:
+    at 0.2 s shot noise hides the minimum). Round 1: 9 steps over 16 um; round 2: 9 steps over 4 um;
+    least-squares parabola through round 2."""
+    set_mag(m, mag)
+    centre = m.specimen.stage.position.z
+    for span, steps in ((16e-6, 9), (4e-6, 9)):
+        zs = centre + np.linspace(-span / 2, span / 2, steps)
+        m.specimen.stage.absolute_move(StagePosition(z=float(zs[0] - 1e-6)))     # approach from below
+        cs = []
+        for z in zs:
+            m.specimen.stage.absolute_move(StagePosition(z=float(z)))
+            cs.append(_contrast(m))
+        cs = np.array(cs); i = int(np.argmin(cs))
+        if 0 < i < steps - 1:
+            a, b, c = np.polyfit((zs - zs[i]) * 1e6, cs, 2)
+            centre = float(zs[i] + (-b / (2 * a) * 1e-6 if a > 0 else 0.0))
+            centre = float(np.clip(centre, zs[0], zs[-1]))
+        else:
+            centre = float(zs[i])
+        log("  zfocus span %.0f um: z %.2f um" % (span * 1e6, centre * 1e6))
+    m.specimen.stage.absolute_move(StagePosition(z=centre - 1e-6))
+    m.specimen.stage.absolute_move(StagePosition(z=centre))
+    return centre
+
+# ---------------------------------------------------------------- particles and centring
+def find_particles(im, px, size_nm=(6, 40), min_sep_nm=45.0, border=0.08):
+    """Compact blobs in a (deliberately defocused) bright-field frame: band-pass |image| energy, so both dark
+    cores and bright Fresnel rims count. Sorted by distance to the frame centre; 'isolated': no other blob
+    within min_sep_nm."""
+    from scipy.ndimage import gaussian_filter, label
+    from skimage.measure import regionprops
+    s_px = max(1.0, 0.25 * size_nm[0] * 1e-9 / px)
+    b = gaussian_filter(im, s_px) - gaussian_filter(im, 6 * s_px)
+    e = gaussian_filter(np.abs(b), s_px)
+    med = np.median(e); mad = np.median(np.abs(e - med)) / 0.6745
+    lab, _ = label(e > med + 6 * mad)
+    n = im.shape[0]; c0 = (n - 1) / 2
+    out = []
+    for p in regionprops(lab, intensity_image=e):
+        d_nm = 2 * math.sqrt(p.area / math.pi) * px * 1e9
+        if not (size_nm[0] <= d_nm <= 1.6 * size_nm[1]) or p.solidity < 0.7 or p.eccentricity > 0.85:
+            continue
+        y, x = p.centroid
+        if min(x, y) < border * n or max(x, y) > (1 - border) * n:
+            continue
+        out.append(dict(x=x, y=y, d_nm=d_nm, strength=float(p.intensity_mean)))
+    for a in out:
+        a["isolated"] = all(math.hypot(a["x"] - b["x"], a["y"] - b["y"]) * px * 1e9 > min_sep_nm
+                            for b in out if b is not a)
+        a["r_px"] = math.hypot(a["x"] - c0, a["y"] - c0)
+    return sorted(out, key=lambda a: a["r_px"])
+
+def search_shot(m, mag=46000, defocus_um=-8.0, n=512, t=1.0):
+    """Frame for particle search with the objective deliberately defocused (strong Fresnel contrast)."""
+    set_mag(m, mag)
+    f = m.optics.focusing.tem; f0 = f.defocus
+    f.defocus = f0 + defocus_um * 1e-6
+    im, px = shot(m, n, t)
+    f.defocus = f0
+    return im, px
+
+_CAL = {}
+def calibrate(m, mag, defocus_um=-8.0, n=512, t=1.0):
+    """2x2 matrix: stage move (m) per picture shift (px, rows/cols), from two stage moves of 15 % of the field,
+    on defocused frames (Fresnel contrast gives the correlation something to hold on to)."""
+    im0, px = search_shot(m, mag, defocus_um, n, t)
+    step = 0.15 * n * px
+    cols = []
+    for dx, dy in ((step, 0.0), (0.0, step)):
+        move_rel(m, dx=dx, dy=dy); im1, _ = search_shot(m, mag, defocus_um, n, t); move_rel(m, dx=-dx, dy=-dy)
+        cols.append(xcorr_shift(im1, im0))
+    P = np.array(cols).T
+    M = np.diag([step, step]) @ np.linalg.inv(P)
+    _CAL[round(mag)] = M
+    return M
+
+def pick_particle(ps):
+    """Isolated blob, strongest first among the nearer half (strand edges are weaker than cubes)."""
+    iso = [p for p in ps if p["isolated"]] or ps
+    if not iso:
+        return None
+    near = sorted(iso, key=lambda p: p["r_px"])[:max(1, (len(iso) + 1) // 2)]
+    return max(near, key=lambda p: p["strength"])
+
+def centre_on(m, mag, pick, defocus_um=-8.0, n=512, t=1.0, tol_px=4, max_iter=5, log=print):
+    """Closed loop: stage move from the calibration, re-detect the blob nearest the expected place."""
+    M = _CAL.get(round(mag)); M = calibrate(m, mag, defocus_um, n, t) if M is None else M
+    c0 = (n - 1) / 2; tgt = np.array([pick["y"], pick["x"]])
+    for it in range(max_iter):
+        v = tgt - c0
+        if np.hypot(*v) < tol_px:
+            return True
+        d = -(M @ v)
+        move_rel(m, dx=float(d[0]), dy=float(d[1]))
+        im, px = search_shot(m, mag, defocus_um, n, t)
+        ps = find_particles(im, px)
+        if not ps:
+            log("  centre: particle lost"); return False
+        tgt = np.array([ps[0]["y"], ps[0]["x"]])
+        log("  centre %d x it %d: offset %.1f px" % (mag, it, np.hypot(*(tgt - c0))))
+    return bool(np.hypot(*(tgt - c0)) < tol_px)
