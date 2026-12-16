@@ -31,7 +31,14 @@ for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
         REF = {}
         def own_centre():
             if "r" not in REF:
-                L.calibrate_checked(m, 245000, -2.0, t=1.0, log=lambda *a: None); REF["r"] = L.make_ref(m)
+                L.calibrate_checked(m, 245000, -2.0, t=1.0, log=lambda *a: None)
+                im, px = L.search_shot(m, 245000, defocus_um=-2.0, t=1.0); ps = L.find_objects(im, px)
+                if ps:
+                    p0 = min(ps, key=lambda p: math.hypot(p["y"] - 256, p["x"] - 256))
+                    L.centre_on(m, 245000, p0, defocus_um=-2.0, t=1.0, log=lambda *a: None)
+                REF["r"] = L.make_ref(m)
+                L.shot(m, 512, 0.1); c = truth()["centre_nm"]
+                print("      [truth] after calibration + centre_on: cube off centre %.1f nm" % math.hypot(q["x_nm"] - c[0], q["y_nm"] - c[1]))
                 return
             L.recentre_ref(m, REF["r"], log=lambda *a: None)
             L.shot(m, 512, 0.1); c = truth()["centre_nm"]
@@ -45,7 +52,7 @@ for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
         mz = mis()
         fr = json.loads(cfg.get_value("twin.camlog"))["frames"]
         print("seed %d RESULT: true misorientation %.1f mrad %s (estimate %.1f), %d patterns, align %.0f s, total %.0f s; camera over %d damage %d" % (
-            seed, mz[0], mz[1], r["err_mrad"], r["n"], time.time() - t1, time.time() - T0,
+            seed, mz[0], mz[1], r.get("err_mrad") or float("nan"), r["n"], time.time() - t1, time.time() - T0,
             sum(f["overexposed"] for f in fr), sum(f["damage_risk"] for f in fr)))
     finally:
         L.imaging_beam(m); cfg.get_value("twin.lod=auto"); cfg.get_value("twin.diffraction=progressive")
