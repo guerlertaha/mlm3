@@ -385,19 +385,41 @@ def search_shot(m, mag=46000, defocus_um=-8.0, n=512, t=1.0):
     return im, px
 
 _CAL = {}
+_PX = {}                     # pixel size (m) per magnification of the 512 px search frames
+BACKLASH_M = 40e-9           # > the 7-17 nm x/y backlash: every move ends with a leg in +x, +y
+
+def move_rel_bl(m, dx=0.0, dy=0.0, bl=BACKLASH_M):
+    """Relative stage move whose last leg always runs in +x and +y, so the backlash is taken up the same way."""
+    p = m.specimen.stage.position
+    m.specimen.stage.absolute_move(StagePosition(x=p.x + dx - bl, y=p.y + dy - bl))
+    m.specimen.stage.absolute_move(StagePosition(x=p.x + dx, y=p.y + dy))
+
 def calibrate(m, mag, defocus_um=-8.0, n=512, t=1.0):
     """2x2 matrix: stage move (m) per picture shift (px, rows/cols), from two stage moves of 15 % of the field,
-    on defocused frames (Fresnel contrast gives the correlation something to hold on to)."""
-    im0, px = search_shot(m, mag, defocus_um, n, t)
+    on defocused frames (Fresnel contrast gives the correlation something to hold on to). All moves end in +x, +y
+    (backlash)."""
+    move_rel_bl(m)                                   # take up the backlash before the reference frame
+    im0, px = search_shot(m, mag, defocus_um, n, t); _PX[round(mag)] = px
     step = 0.15 * n * px
     cols = []
     for dx, dy in ((step, 0.0), (0.0, step)):
-        move_rel(m, dx=dx, dy=dy); im1, _ = search_shot(m, mag, defocus_um, n, t); move_rel(m, dx=-dx, dy=-dy)
+        move_rel_bl(m, dx=dx, dy=dy); im1, _ = search_shot(m, mag, defocus_um, n, t); move_rel_bl(m, dx=-dx, dy=-dy)
         cols.append(xcorr_shift(im1, im0))
     P = np.array(cols).T
     M = np.diag([step, step]) @ np.linalg.inv(P)
     _CAL[round(mag)] = M
     return M
+
+def scaled_matrix(mag, px=None):
+    """The matrix of the nearest calibrated magnification, scaled by the pixel-size ratio (no new frames). The image
+    rotation may differ between magnifications: centre_on corrects the matrix after every move (Broyden)."""
+    if not _CAL:
+        return None
+    k = min(_CAL, key=lambda k: abs(math.log(k / mag)))
+    px = px or _PX.get(round(mag))
+    if px is None or round(k) not in _PX:
+        return None
+    return _CAL[k] * (px / _PX[round(k)])
 
 def pick_particle(ps):
     """Isolated blob, strongest first among the nearer half (strand edges are weaker than cubes)."""
@@ -407,23 +429,76 @@ def pick_particle(ps):
     near = sorted(iso, key=lambda p: p["r_px"])[:max(1, (len(iso) + 1) // 2)]
     return max(near, key=lambda p: p["strength"])
 
-def centre_on(m, mag, pick, defocus_um=-8.0, n=512, t=1.0, tol_px=4, max_iter=5, log=print):
-    """Closed loop: stage move from the calibration, re-detect the blob nearest the expected place."""
-    M = _CAL.get(round(mag)); M = calibrate(m, mag, defocus_um, n, t) if M is None else M
-    c0 = (n - 1) / 2; tgt = np.array([pick["y"], pick["x"]])
+def _similar(p, ref):
+    """Same object? Size within x2.2, and for segments the direction within 30 deg."""
+    a, b = p.get("d_nm"), ref.get("d_nm")
+    if a and b and max(a / b, b / a) > 2.2:
+        return False
+    if p.get("angle_deg") is not None and ref.get("angle_deg") is not None:
+        if abs((p["angle_deg"] - ref["angle_deg"] + 90) % 180 - 90) > 30:
+            return False
+    return True
+
+def track(ps, expect_yx, ref, max_px):
+    """The detection nearest the expected position (rows, cols) that looks like ref; None if none within max_px."""
+    c = [p for p in ps if _similar(p, ref)]
+    if not c:
+        return None
+    p = min(c, key=lambda p: math.hypot(p["y"] - expect_yx[0], p["x"] - expect_yx[1]))
+    return p if math.hypot(p["y"] - expect_yx[0], p["x"] - expect_yx[1]) <= max_px else None
+
+def centre_on(m, mag, pick, defocus_um=-8.0, n=512, t=1.0, tol_px=4, max_iter=6, log=print):
+    """Closed loop that follows one object:
+    - matrix: calibrated at this magnification, else scaled from the nearest calibrated one, else calibrate here;
+      after every move a Broyden update from the observed picture shift of the tracked object (corrects rotation
+      and scale between magnifications);
+    - the object is tracked: the detection nearest the *expected* position with similar size (and direction for
+      segments), not the one nearest the centre (that one jumps between needles);
+    - gain 1, halved when the offset overshoots (sign change with > half the old offset), step at most 0.35 field;
+    - stage moves end in +x, +y (backlash)."""
+    M = _CAL.get(round(mag))
+    if M is None:
+        M = scaled_matrix(mag)
+    if M is None:
+        M = calibrate(m, mag, defocus_um, n, t)
+    M = np.array(M, float)
+    c0 = (n - 1) / 2; ref = dict(pick); pos = np.array([pick["y"], pick["x"]], float)
+    gain = 1.0; lost = 0
     for it in range(max_iter):
-        v = tgt - c0
+        v = pos - c0
         if np.hypot(*v) < tol_px:
+            _CAL[round(mag)] = M
             return True
-        d = -(M @ v)
-        move_rel(m, dx=float(d[0]), dy=float(d[1]))
-        im, px = search_shot(m, mag, defocus_um, n, t)
-        ps = find_objects(im, px)
-        if not ps:
-            log("  centre: particle lost"); return False
-        tgt = np.array([ps[0]["y"], ps[0]["x"]])
-        log("  centre %d x it %d: offset %.1f px" % (mag, it, np.hypot(*(tgt - c0))))
-    return bool(np.hypot(*(tgt - c0)) < tol_px)
+        dv = -gain * v                                      # wanted picture shift (px)
+        px_ = _PX.get(round(mag))
+        d = M @ dv
+        lim = 0.35 * n * (px_ or abs(np.linalg.det(M)) ** 0.5)
+        if np.hypot(*d) > lim:
+            d *= lim / np.hypot(*d); dv = np.linalg.solve(M, d)
+        move_rel_bl(m, dx=float(d[0]), dy=float(d[1]))
+        im, px = search_shot(m, mag, defocus_um, n, t); _PX[round(mag)] = px
+        expect = pos + dv
+        hit = track(find_objects(im, px), expect, ref, max(15.0, 0.5 * np.hypot(*dv) + 10))
+        if hit is None:
+            lost += 1
+            log("  centre %d x it %d: object not found near the expected place" % (mag, it))
+            if lost >= 2:
+                return False
+            pos = expect                                    # assume the move went as planned; look again next time
+            continue
+        new = np.array([hit["y"], hit["x"]], float)
+        seen = new - pos                                    # observed picture shift for the stage move d
+        if np.hypot(*seen) > 3:
+            M = M + np.outer(d - M @ seen, seen) / float(seen @ seen)     # Broyden
+        v_new = new - c0
+        if v_new @ v < 0 and np.hypot(*v_new) > 0.5 * np.hypot(*v):
+            gain = max(0.25, gain / 2)
+        pos = new; ref = dict(hit)
+        log("  centre %d x it %d: offset %.1f px (gain %.2f)" % (mag, it, np.hypot(*v_new), gain))
+    ok = bool(np.hypot(*(pos - c0)) < tol_px)
+    if ok:
+        _CAL[round(mag)] = M
+    return ok
 
 def calibrate_checked(m, mag, defocus_um, t=1.0, tries=2, log=print):
     """calibrate(), accepted only if the stage step per pixel is 0.5-2x the pixel size and not skewed."""
@@ -444,13 +519,16 @@ def zoom_and_centre(m, zoom=ZOOM, log=print):
     """Recentre at each magnification step: the picture jumps between magnifications (projector/image shift),
     so the particle centred at 46 kx can sit ~100 nm off at 120 kx. Each step: defocused frame, blob nearest
     the centre, checked calibration, closed-loop centring."""
+    ref = None
     for mag, dfu, t in zoom:
-        im, px = search_shot(m, mag, defocus_um=dfu, t=t)
+        im, px = search_shot(m, mag, defocus_um=dfu, t=t); _PX[round(mag)] = px
         ps = find_objects(im, px)
+        if ref is not None:                                  # the object of the last step: similar size
+            ps = [p for p in ps if _similar(p, ref)] or ps
         if not ps:
             log("  zoom %d x: no blob" % mag); return False
-        if round(mag) not in _CAL:
-            # centre roughly with the lower magnification's matrix scaled? Calibrate here, the blob stays in the field
+        if round(mag) not in _CAL and scaled_matrix(mag) is None:
+            # no matrix at any magnification yet: calibrate here (the blob stays in the field)
             if calibrate_checked(m, mag, dfu, t=t, log=log) is None:
                 log("  zoom %d x: no calibration" % mag); return False
             im, px = search_shot(m, mag, defocus_um=dfu, t=t)
@@ -458,5 +536,137 @@ def zoom_and_centre(m, zoom=ZOOM, log=print):
             if not ps:
                 log("  zoom %d x: blob lost after calibration" % mag); return False
         ok = centre_on(m, mag, ps[0], defocus_um=dfu, t=t, log=log)
+        ref = ps[0]
         log("  zoom %d x: centred %s" % (mag, ok))
     return True
+
+# ================================================================ pc2: nano-beam diffraction (NBD) and zone-axis alignment
+# Measured on the twin (MgO_small_cubes, see messages/2026-12-16_*_pc2-claude_*): BM-Ceta counts ~3.2 per electron
+# (any binning; 1024 px: ~52 counts per e/native px). Flucam sees nothing of a spot-9 beam in imaging mode and
+# screen.measure_current() is not repeatable (0.016 / 0.093 nA), so the beam is located and the current measured on
+# the BM-Ceta, with the worst-case (crossover) dose rate checked before every frame.
+COUNTS_PER_E = 3.2
+NATIVE_PX = 4096
+LAM_NM = 1.9687e-3                 # 300 kV
+R_XOVER_NM = 7.0                   # spot-9 crossover radius (C2 150 um), from the twin's notebook / gallery
+NBD = {}                           # state of the NBD set-up: beam shift and intensity at crossover, J, current ...
+
+def _frame(m, n=512, t=0.02):
+    im = m.acquisition.acquire_camera_image(CameraType.BM_CETA, n, t)
+    return im.data.astype(float), im.metadata.binary_result.pixel_size.x
+
+def _disc(d):
+    """Lit disc of a focused beam: centre (rows, cols), radius px, touches the border?, counts above the dark level."""
+    from scipy import ndimage as ndi
+    s = ndi.gaussian_filter(d, 2); b = s - np.median(s); pk = np.percentile(b, 99.9)
+    if pk <= 5 * (np.median(np.abs(b)) + 1):
+        return None
+    mk = b > 0.5 * pk
+    lab, nl = ndi.label(mk)
+    if nl > 1:                                       # the biggest lit region
+        sz = ndi.sum(mk, lab, range(1, nl + 1)); mk = lab == (1 + int(np.argmax(sz)))
+    ys, xs = np.nonzero(mk); n = d.shape[0]
+    edge = ys.min() <= 1 or xs.min() <= 1 or ys.max() >= n - 2 or xs.max() >= n - 2
+    return dict(c=np.array([ys.mean(), xs.mean()]), r=math.sqrt(len(xs) / math.pi), edge=bool(edge),
+                counts=float(np.clip(d - np.median(d), 0, None).sum()))
+
+def _worst_rate(e_per_s, px, n=512):
+    """Dose rate (e/native px/s) if the whole current were focused to the crossover disc at this pixel size."""
+    native = px * n / NATIVE_PX
+    return e_per_s / (math.pi * (R_XOVER_NM * 1e-9 / native) ** 2)
+
+def _beam_jacobian(m, n=512, t=0.02, step=None, px=None):
+    """Picture shift (px, rows/cols) per beam-shift unit, from two test shifts (each 15 % of the field)."""
+    from autoscript_tem_microscope_client.structures import Point
+    defl = m.optics.deflectors; b0 = defl.beam_shift
+    d0 = _disc(_frame(m, n, t)[0])
+    step = step or 0.15 * n * px
+    cols = []
+    for dx, dy in ((step, 0.0), (0.0, step)):
+        defl.beam_shift = Point(b0.x + dx, b0.y + dy)
+        d1 = _disc(_frame(m, n, t)[0]); cols.append((d1["c"] - d0["c"]) / step)
+    defl.beam_shift = b0
+    return np.array(cols).T
+
+def _centre_beam(m, J, n=512, t=0.02, tol_px=2.0, it=4):
+    from autoscript_tem_microscope_client.structures import Point
+    defl = m.optics.deflectors; c0 = (n - 1) / 2; d = None
+    for _ in range(it):
+        d = _disc(_frame(m, n, t)[0])
+        if d is None:
+            return None
+        v = d["c"] - c0
+        if np.hypot(*v) < tol_px and not d["edge"]:
+            return d
+        db = -np.linalg.solve(J, v); b = defl.beam_shift
+        defl.beam_shift = Point(b.x + float(db[0]), b.y + float(db[1]))
+    return d
+
+def nbd_beam_setup(m, log=print, spot=9):
+    """Spot-9 beam focused to its crossover and centred on the image centre (where the particle has been centred),
+    on BM-Ceta frames only. 46 kx: centre a spread beam (I 0.58), condense in steps, re-centre each step (the beam
+    walks with the intensity), until its radius would make the crossover unsafe there; then 245 kx: find the
+    crossover (smallest disc) and centre it. Stores NBD['bs'], NBD['I'], NBD['e_per_s']."""
+    from autoscript_tem_microscope_client.structures import Point
+    m.optics.projector_mode = __import__("autoscript_tem_microscope_client.enumerations", fromlist=["x"]).ProjectorMode.IMAGING
+    m.detectors.screen.retract()
+    NBD["bs_imaging"] = m.optics.deflectors.beam_shift; NBD["I_imaging"] = m.optics.intensity
+    NBD["spot_imaging"] = m.optics.spot_size_index
+    m.optics.spot_size_index = spot
+    set_mag(m, 46000); _, px = _frame(m, 64, 0.01)
+    I = 0.58; m.optics.intensity = I
+    d = _disc(_frame(m)[0])
+    if d is None:
+        raise RuntimeError("NBD set-up: no beam at 46 kx, I %.2f" % I)
+    J = _beam_jacobian(m, px=px)
+    # condense a little at 46 kx: the radius falls ~460 nm per unit of I (crossover ~0.46), and below ~25 nm the
+    # rate here (native px 0.32 nm) gets near the damage limit: stop at I 0.54 (r ~ 37 nm, ~1.4e4 e/px/s) or r < 45 nm
+    for I in (0.56, 0.54):
+        m.optics.intensity = I
+        d = _centre_beam(m, J)
+        if d is None:
+            break
+        r_nm = d["r"] * px * 1e9
+        log("  nbd beam 46 kx I %.3f: r %.0f nm, centre off %.1f px" % (I, r_nm, np.hypot(*(d["c"] - 255.5))))
+        if not d["edge"]:
+            NBD["e_per_s"] = d["counts"] / (COUNTS_PER_E * 0.02)
+        if r_nm < 45:
+            break
+    # 245 kx: the crossover is safe here (check with the measured current)
+    set_mag(m, 245000); _, px = _frame(m, 64, 0.01)
+    worst = _worst_rate(NBD.get("e_per_s", 6e8), px)
+    if worst > 0.5 * DAMAGE:
+        raise RuntimeError("NBD set-up: crossover at 245 kx would give %.3g e/px/s" % worst)
+    J = _beam_jacobian(m, px=px, step=0.1 * 512 * px)
+    best = None
+    for I in np.arange(m.optics.intensity, 0.399, -0.005):      # the beam walks ~40 nm per step: re-centre each step
+        m.optics.intensity = float(I)
+        d = _centre_beam(m, J, it=2)
+        if d is None:
+            continue
+        r_nm = d["r"] * px * 1e9
+        if not d["edge"]:
+            NBD["e_per_s"] = d["counts"] / (COUNTS_PER_E * 0.02)
+        if best is not None and r_nm > best[1] * 1.3 and I < best[0] - 0.015:
+            break
+        if best is None or r_nm < best[1]:
+            best = (float(I), r_nm)
+    if best is None:
+        raise RuntimeError("NBD set-up: lost the beam at 245 kx")
+    m.optics.intensity = best[0]
+    for I in np.arange(best[0] - 0.004, best[0] + 0.0041, 0.001):   # fine
+        m.optics.intensity = float(I); d = _centre_beam(m, J, it=1)
+        if d is not None and d["r"] * px * 1e9 < best[1]:
+            best = (float(I), d["r"] * px * 1e9)
+    m.optics.intensity = best[0]
+    d = _centre_beam(m, J, tol_px=1.0, it=4)
+    NBD.update(bs=m.optics.deflectors.beam_shift, I=best[0], r_nm=best[1], spot=spot, J245=J)
+    log("  nbd beam: crossover I %.3f, r %.1f nm, centred to %.1f px at 245 kx, current %.3g e/s" % (
+        best[0], best[1], np.hypot(*(d["c"] - 255.5)) if d else -1, NBD.get("e_per_s", float("nan"))))
+    return NBD
+
+def imaging_beam(m):
+    """Back to the search/imaging illumination of before nbd_beam_setup."""
+    if "bs_imaging" in NBD:
+        m.optics.deflectors.beam_shift = NBD["bs_imaging"]
+        m.optics.intensity = NBD["I_imaging"]; m.optics.spot_size_index = NBD["spot_imaging"]
