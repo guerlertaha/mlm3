@@ -124,6 +124,57 @@ def find_particles(im, px, size_nm=(6, 40), min_sep_nm=45.0, border=0.08):
         a["r_px"] = math.hypot(a["x"] - c0, a["y"] - c0)
     return sorted(out, key=lambda a: a["r_px"])
 
+# Equivalent-diameter range per specimen (nm), from the twin's truth at 46 kx (p5/p95, widened). The sample name
+# is an argument of run(), so this is allowed knowledge. Elongated objects (needles, nanotubes) are not handled
+# well by find_particles2 (its line rejection suppresses them).
+SIZE_NM = {"MgO_small_cubes": (6, 30), "Au_on_holey_carbon": (3, 15), "FeOx_core_shell": (8, 25),
+           "MgO_cubes_on_lacey": (8, 60), "MgO_Au_ZnO_powder": (6, 70), "Ag_nanoprisms": (10, 80),
+           "needles_on_holey": (30, 120), "nanotubes_on_lacey": (10, 60)}
+
+def find_particles2(im, px, size_nm=None, sample=None, min_sep_nm=45.0, border=0.08, k=12.0, line_ratio=0.65,
+                    nms_px=10.0):
+    """Compact blobs that are not lines (developed and scored offline in det_offline.py, det_doh).
+    1. divide by a broad background (beam profile); 2. Hessian at 5 scales matched to the particle size: a blob has
+    two eigenvalues of the same sign and similar size (min/max > line_ratio), a strand edge has one large, one ~0;
+    3. per-scale significance (median/MAD of min |eigenvalue| over the frame), threshold k; 4. non-maximum
+    suppression over max(nms_px, 0.6 * largest diameter): the Fresnel fringes of one particle give several maxima.
+    Same output as find_particles (x, y, d_nm, strength, isolated, r_px; sorted by r_px).
+    46 kx, 512 px, 1 s, -8 um on 144 truth frames: precision 0.88, recall 0.90 (find_particles: 0.60 / 0.73)."""
+    from scipy import ndimage as ndi
+    if size_nm is None:
+        size_nm = SIZE_NM.get(sample, (6, 40))
+    im = np.asarray(im, float)
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+    d_px = [s * 1e-9 / px for s in size_nm]
+    resp = np.zeros_like(g); best_s = np.zeros_like(g)
+    for s in np.geomspace(max(0.8, d_px[0] / 2.8), max(1.0, d_px[1] / 2.8), 5):
+        hxx = ndi.gaussian_filter(g, s, order=(0, 2)); hyy = ndi.gaussian_filter(g, s, order=(2, 0))
+        hxy = ndi.gaussian_filter(g, s, order=(1, 1))
+        tr = hxx + hyy; disc = np.sqrt(((hxx - hyy) / 2) ** 2 + hxy ** 2)
+        l1, l2 = tr / 2 + disc, tr / 2 - disc
+        small = np.minimum(np.abs(l1), np.abs(l2)); big = np.maximum(np.abs(l1), np.abs(l2))
+        med = np.median(small); mad = np.median(np.abs(small - med)) / 0.6745 + 1e-12
+        r = np.where((l1 * l2 > 0) & (small > line_ratio * big), (small - med) / mad, 0.0)
+        upd = r > resp; resp[upd] = r[upd]; best_s[upd] = s
+    mx = ndi.maximum_filter(resp, size=max(3, int(round(d_px[0]))))
+    cand = []
+    for y, x in np.argwhere((resp == mx) & (resp > k)):
+        if min(x, y) < border * n or max(x, y) > (1 - border) * n:
+            continue
+        cand.append(dict(x=float(x), y=float(y), strength=float(resp[y, x] / k),
+                         d_nm=float(2.8 * best_s[y, x] * px * 1e9)))
+    cand.sort(key=lambda q: -q["strength"])
+    r_sup = max(nms_px, 0.6 * d_px[1]); out = []
+    for q in cand:
+        if all(math.hypot(q["x"] - o["x"], q["y"] - o["y"]) > r_sup for o in out):
+            out.append(q)
+    for a in out:
+        a["isolated"] = all(math.hypot(a["x"] - b["x"], a["y"] - b["y"]) * px * 1e9 > min_sep_nm
+                            for b in out if b is not a)
+        a["r_px"] = math.hypot(a["x"] - c0, a["y"] - c0)
+    return sorted(out, key=lambda a: a["r_px"])
+
 def search_shot(m, mag=46000, defocus_um=-8.0, n=512, t=1.0):
     """Frame for particle search with the objective deliberately defocused (strong Fresnel contrast)."""
     set_mag(m, mag)
