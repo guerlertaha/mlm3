@@ -618,9 +618,18 @@ LAM_NM = 1.9687e-3                 # 300 kV
 R_XOVER_NM = 7.0                   # spot-9 crossover radius (C2 150 um), from the twin's notebook / gallery
 NBD = {}                           # state of the NBD set-up: beam shift and intensity at crossover, J, current ...
 
-def _frame(m, n=512, t=0.02):
+def _frame(m, n=512, t=None, fill=0.25):
+    """BM-Ceta frame of a (focused) beam with an adaptive exposure: the next exposure aims at `fill` of the full well
+    from the last frame's peak (counts per e/native px = COUNTS_PER_E * (4096/n)^2). Start 0.01 s."""
+    t = NBD.get("t", 0.01) if t is None else t
+    NBD["t_used"] = t
     im = m.acquisition.acquire_camera_image(CameraType.BM_CETA, n, t)
-    return im.data.astype(float), im.metadata.binary_result.pixel_size.x
+    d = im.data.astype(float)
+    peak_e = (np.percentile(d, 99.99) - np.median(d)) / (COUNTS_PER_E * (NATIVE_PX / n) ** 2)
+    f = max(peak_e, 1.0) / FULL_WELL
+    NBD["t"] = float(np.clip(t * fill / f, 0.002, 0.5))
+    NBD["last_rate"] = peak_e / t
+    return d, im.metadata.binary_result.pixel_size.x
 
 def _disc(d):
     """Lit disc of a focused beam: centre (rows, cols), radius px, touches the border?, counts above the dark level."""
@@ -634,7 +643,10 @@ def _disc(d):
         sz = ndi.sum(mk, lab, range(1, nl + 1)); mk = lab == (1 + int(np.argmax(sz)))
     ys, xs = np.nonzero(mk); n = d.shape[0]
     edge = ys.min() <= 1 or xs.min() <= 1 or ys.max() >= n - 2 or xs.max() >= n - 2
+    cyy, cxx, cxy = np.var(ys), np.var(xs), np.mean((ys - ys.mean()) * (xs - xs.mean()))
+    tr = cxx + cyy + 1e-9
     return dict(c=np.array([ys.mean(), xs.mean()]), r=math.sqrt(len(xs) / math.pi), edge=bool(edge),
+                e=np.array([(cxx - cyy) / tr, 2 * cxy / tr]),          # ellipticity vector (0 for a round disc)
                 counts=float(np.clip(d - np.median(d), 0, None).sum()))
 
 def _worst_rate(e_per_s, px, n=512):
@@ -642,7 +654,7 @@ def _worst_rate(e_per_s, px, n=512):
     native = px * n / NATIVE_PX
     return e_per_s / (math.pi * (R_XOVER_NM * 1e-9 / native) ** 2)
 
-def _beam_jacobian(m, n=512, t=0.02, step=None, px=None):
+def _beam_jacobian(m, n=512, t=None, step=None, px=None):
     """Picture shift (px, rows/cols) per beam-shift unit, from two test shifts (each 15 % of the field)."""
     from autoscript_tem_microscope_client.structures import Point
     defl = m.optics.deflectors; b0 = defl.beam_shift
@@ -655,7 +667,7 @@ def _beam_jacobian(m, n=512, t=0.02, step=None, px=None):
     defl.beam_shift = b0
     return np.array(cols).T
 
-def _centre_beam(m, J, n=512, t=0.02, tol_px=2.0, it=4):
+def _centre_beam(m, J, n=512, t=None, tol_px=2.0, it=4):
     from autoscript_tem_microscope_client.structures import Point
     defl = m.optics.deflectors; c0 = (n - 1) / 2; d = None
     for _ in range(it):
@@ -669,67 +681,120 @@ def _centre_beam(m, J, n=512, t=0.02, tol_px=2.0, it=4):
         defl.beam_shift = Point(b.x + float(db[0]), b.y + float(db[1]))
     return d
 
-def nbd_beam_setup(m, log=print, spot=9):
-    """Spot-9 beam focused to its crossover and centred on the image centre (where the particle has been centred),
-    on BM-Ceta frames only. 46 kx: centre a spread beam (I 0.58), condense in steps, re-centre each step (the beam
-    walks with the intensity), until its radius would make the crossover unsafe there; then 245 kx: find the
-    crossover (smallest disc) and centre it. Stores NBD['bs'], NBD['I'], NBD['e_per_s']."""
+def condenser_stig(m, J, log=print, delta=0.1, rounds=3):
+    """Round the beam disc with the condenser stigmator: ellipticity vector e (second moments of the lit disc) is
+    ~linear in the stigmator error; Jacobian from two test steps, then solve; a few rounds. Run on a disc a few hundred
+    px wide, near (not at) the crossover, where astigmatism shows most."""
     from autoscript_tem_microscope_client.structures import Point
-    m.optics.projector_mode = __import__("autoscript_tem_microscope_client.enumerations", fromlist=["x"]).ProjectorMode.IMAGING
+    st = m.optics.stigmators
+    def e_at():
+        d = _centre_beam(m, J, it=2)
+        return None if d is None or d["edge"] else d["e"]
+    for k in range(rounds):
+        s0 = st.condenser_stigmator; e0 = e_at()
+        if e0 is None:
+            return False
+        if np.hypot(*e0) < 0.02:
+            break
+        cols = []
+        for dx, dy in ((delta, 0.0), (0.0, delta)):
+            st.condenser_stigmator = Point(s0.x + dx, s0.y + dy); e1 = e_at()
+            if e1 is None:
+                st.condenser_stigmator = s0; return False
+            cols.append((e1 - e0) / delta)
+        Js = np.array(cols).T
+        ds = -np.linalg.lstsq(Js, e0, rcond=None)[0]
+        ds = ds * min(1.0, 0.8 / max(np.hypot(*ds), 1e-9))
+        st.condenser_stigmator = Point(s0.x + float(ds[0]), s0.y + float(ds[1]))
+        log("  condenser stig round %d: |e| %.3f -> step (%+.3f, %+.3f)" % (k, np.hypot(*e0), ds[0], ds[1]))
+        delta = max(0.02, delta / 2)
+    e = e_at(); log("  condenser stig: |e| %.3f" % (np.hypot(*e) if e is not None else -1))
+    return True
+
+def _rate(r_px, px, n=512):
+    """Dose rate (e/native px/s) of the whole measured current in a disc of r_px."""
+    native = px * n / NATIVE_PX
+    return NBD.get("e_per_s", 6e8) / (math.pi * max(r_px * px / native, 1.0) ** 2)
+
+def nbd_beam_setup(m, log=print, spot=9, ladder=(8300, 21500, 46000, 245000)):
+    """Spot-9 beam focused to its crossover and centred on the image centre (where the particle has been centred),
+    on BM-Ceta frames only (the Flucam shows nothing of it in imaging mode). The hidden beam-shift misalignment puts
+    the beam up to ~1 um off and it walks ~8 um per unit of intensity, so: at each magnification of the ladder,
+    centre the disc (beam-shift Jacobian from two test shifts), condense in steps (re-centre after each) while the
+    disc stays well inside the field and the dose rate predicted from the measured current and radius stays < 0.3 x
+    damage; then the next magnification. At the last one: find the crossover (smallest disc) and centre it.
+    Stores NBD['bs'], NBD['I'], NBD['r_nm'], NBD['e_per_s'] (current measured on the camera)."""
+    from autoscript_tem_microscope_client.enumerations import ProjectorMode
+    m.optics.projector_mode = ProjectorMode.IMAGING
     m.detectors.screen.retract()
+    v = NBD.get("verbose"); NBD.clear(); NBD["verbose"] = v
     NBD["bs_imaging"] = m.optics.deflectors.beam_shift; NBD["I_imaging"] = m.optics.intensity
     NBD["spot_imaging"] = m.optics.spot_size_index
     m.optics.spot_size_index = spot
-    set_mag(m, 46000); _, px = _frame(m, 64, 0.01)
-    I = 0.58; m.optics.intensity = I
-    d = _disc(_frame(m)[0])
-    if d is None:
-        raise RuntimeError("NBD set-up: no beam at 46 kx, I %.2f" % I)
-    J = _beam_jacobian(m, px=px)
-    # condense a little at 46 kx: the radius falls ~460 nm per unit of I (crossover ~0.46), and below ~25 nm the
-    # rate here (native px 0.32 nm) gets near the damage limit: stop at I 0.54 (r ~ 37 nm, ~1.4e4 e/px/s) or r < 45 nm
-    for I in (0.56, 0.54):
-        m.optics.intensity = I
-        d = _centre_beam(m, J)
+    I = 0.56; m.optics.intensity = I; NBD["t"] = 0.2
+    d = None
+    for mag in ladder:
+        set_mag(m, mag); _, px = _frame(m, 64, 0.005)
+        last = mag == ladder[-1]
+        for _ in range(2):
+            d0 = _disc(_frame(m)[0])
+        if d0 is None:
+            raise RuntimeError("NBD set-up: no beam at %d x, I %.3f" % (mag, I))
+        J = _beam_jacobian(m, px=px, step=min(0.15 * 512 * px, max(0.3 * d0["r"] * px, 0.03 * 512 * px)))
+        d = _centre_beam(m, J, it=6)
         if d is None:
-            break
-        r_nm = d["r"] * px * 1e9
-        log("  nbd beam 46 kx I %.3f: r %.0f nm, centre off %.1f px" % (I, r_nm, np.hypot(*(d["c"] - 255.5))))
+            raise RuntimeError("NBD set-up: lost the beam centring at %d x" % mag)
         if not d["edge"]:
-            NBD["e_per_s"] = d["counts"] / (COUNTS_PER_E * 0.02)
-        if r_nm < 45:
-            break
-    # 245 kx: the crossover is safe here (check with the measured current)
-    set_mag(m, 245000); _, px = _frame(m, 64, 0.01)
-    worst = _worst_rate(NBD.get("e_per_s", 6e8), px)
-    if worst > 0.5 * DAMAGE:
-        raise RuntimeError("NBD set-up: crossover at 245 kx would give %.3g e/px/s" % worst)
-    J = _beam_jacobian(m, px=px, step=0.1 * 512 * px)
-    best = None
-    for I in np.arange(m.optics.intensity, 0.399, -0.005):      # the beam walks ~40 nm per step: re-centre each step
-        m.optics.intensity = float(I)
-        d = _centre_beam(m, J, it=2)
-        if d is None:
-            continue
-        r_nm = d["r"] * px * 1e9
-        if not d["edge"]:
-            NBD["e_per_s"] = d["counts"] / (COUNTS_PER_E * 0.02)
-        if best is not None and r_nm > best[1] * 1.3 and I < best[0] - 0.015:
-            break
-        if best is None or r_nm < best[1]:
-            best = (float(I), r_nm)
-    if best is None:
-        raise RuntimeError("NBD set-up: lost the beam at 245 kx")
-    m.optics.intensity = best[0]
-    for I in np.arange(best[0] - 0.004, best[0] + 0.0041, 0.001):   # fine
-        m.optics.intensity = float(I); d = _centre_beam(m, J, it=1)
-        if d is not None and d["r"] * px * 1e9 < best[1]:
-            best = (float(I), d["r"] * px * 1e9)
-    m.optics.intensity = best[0]
-    d = _centre_beam(m, J, tol_px=1.0, it=4)
-    NBD.update(bs=m.optics.deflectors.beam_shift, I=best[0], r_nm=best[1], spot=spot, J245=J)
-    log("  nbd beam: crossover I %.3f, r %.1f nm, centred to %.1f px at 245 kx, current %.3g e/s" % (
-        best[0], best[1], np.hypot(*(d["c"] - 255.5)) if d else -1, NBD.get("e_per_s", float("nan"))))
+            NBD["e_per_s"] = d["counts"] / (COUNTS_PER_E * NBD["t_used"])
+        log("  nbd beam %d x I %.3f: r %.0f nm, off %.1f px, current %.3g e/s" % (mag, I, d["r"] * px * 1e9,
+            np.hypot(*(d["c"] - 255.5)), NBD.get("e_per_s", float("nan"))))
+        best = (I, d["r"] * px * 1e9)
+        def condense(I, d, best):
+            while I > 0.40:
+                # predicted next radius: the disc shrinks at most to half per step near the crossover
+                if not last:
+                    nxt = ladder[ladder.index(mag) + 1]
+                    if d["r"] * nxt / mag < 0.3 * 256 and not d["edge"]:   # fits well into the next field
+                        break
+                    if _rate(0.5 * d["r"], px) > 0.3 * DAMAGE:
+                        log("  nbd beam: stop condensing at %d x (dose), r %.0f nm" % (mag, d["r"] * px * 1e9)); break
+                if last and _rate(0.5 * d["r"], px) > 0.3 * DAMAGE and d["r"] * px * 1e9 > 2 * R_XOVER_NM:
+                    log("  nbd beam: crossover would be unsafe at %d x" % mag); break
+                I = round(I - 0.005, 4); m.optics.intensity = I
+                d = _centre_beam(m, J, it=2)
+                if d is None:
+                    d = _centre_beam(m, J, it=2)              # a frame at a badly adapted exposure: once more
+                if d is None:
+                    raise RuntimeError("NBD set-up: lost the beam at %d x, I %.3f" % (mag, I))
+                if not d["edge"]:
+                    NBD["e_per_s"] = d["counts"] / (COUNTS_PER_E * NBD["t_used"])
+                r_nm = d["r"] * px * 1e9
+                if NBD.get("verbose"):
+                    log("    I %.3f: r %.1f nm, off %.1f px, edge %s, t %.4f, rate %.3g" % (I, r_nm, np.hypot(*(d["c"] - 255.5)),
+                        d["edge"], NBD["t_used"], NBD.get("last_rate", 0)))
+                if r_nm < best[1]:
+                    best = (I, r_nm)
+                elif last and r_nm > 1.3 * best[1]:
+                    break                                   # past the crossover
+            return I, d, best
+        I, d, best = condense(I, d, best)
+        if mag == 21500:                                # astigmatism shows near the crossover: round the disc here,
+            if not condenser_stig(m, J, log=log):       # then condense again (the round disc is larger)
+                log("  nbd beam: condenser stigmation failed (disc at the edge or lost)")
+            d = _centre_beam(m, J, it=3)
+            if d is None:
+                raise RuntimeError("NBD set-up: lost the beam after the condenser stigmation")
+            I, d, best = condense(I, d, (I, d["r"] * px * 1e9))
+        if last:
+            for I2 in np.arange(best[0] - 0.004, best[0] + 0.0041, 0.001):     # fine search around the smallest
+                m.optics.intensity = float(I2); d2 = _centre_beam(m, J, it=1)
+                if d2 is not None and d2["r"] * px * 1e9 < best[1]:
+                    best = (float(I2), d2["r"] * px * 1e9)
+            I = best[0]; m.optics.intensity = I
+            d = _centre_beam(m, J, tol_px=1.0, it=4)
+            NBD.update(bs=m.optics.deflectors.beam_shift, I=I, r_nm=best[1], spot=spot, J=J, mag=mag)
+            log("  nbd beam: crossover I %.3f, r %.1f nm, centred to %.1f px at %d x" % (
+                I, best[1], np.hypot(*(d["c"] - 255.5)) if d else -1, mag))
     return NBD
 
 def imaging_beam(m):
@@ -737,3 +802,163 @@ def imaging_beam(m):
     if "bs_imaging" in NBD:
         m.optics.deflectors.beam_shift = NBD["bs_imaging"]
         m.optics.intensity = NBD["I_imaging"]; m.optics.spot_size_index = NBD["spot_imaging"]
+
+def nbd_beam_widen(m, r_target_nm=22.0, log=print):
+    """Defocus the condenser from the crossover until the disc radius is ~r_target (covers a cube even when the beam
+    sits a few nm off it: in the twin the imaged disc and the probe differ by up to ~7 nm). Stores NBD['I_nbd']."""
+    J = NBD["J"]; I0 = NBD["I"]; best = (I0, NBD["r_nm"])
+    _, px = _frame(m, 64, 0.005)
+    for k in range(1, 12):
+        I = round(I0 + 0.0005 * k, 5); m.optics.intensity = I
+        d = _centre_beam(m, J, it=2, tol_px=1.0)
+        if d is None:
+            break
+        r_nm = d["r"] * px * 1e9
+        best = (I, r_nm)
+        if r_nm >= r_target_nm:
+            break
+    m.optics.intensity = best[0]
+    NBD.update(I_nbd=best[0], r_nbd=best[1], bs=m.optics.deflectors.beam_shift)
+    log("  nbd beam widened: I %.4f, r %.1f nm" % best)
+
+def nbd_pattern(m, n=1024, fill=0.4, frames=4, log=print):
+    """One nano-beam diffraction pattern with the NBD beam (NBD['spot'], NBD['I_nbd'], NBD['bs']) at the image centre.
+    Dose: the first pattern of a run measures the real rate at 590 mm with a 0.01 s single frame (safe: ~2.5e4 e/px/s
+    at 0.09 nA), then uses 460 mm (wider field, 400/420 reflections in) if the scaled rate stays < 0.5 x damage.
+    Exposure for `fill` of the full well per frame. Returns (pattern, px in 1/nm); ends in diffraction mode."""
+    from autoscript_tem_microscope_client.enumerations import ProjectorMode
+    from autoscript_tem_microscope_client.structures import CameraAcquisitionSettings
+    m.optics.spot_size_index = NBD["spot"]; m.optics.intensity = NBD.get("I_nbd", NBD["I"])
+    m.optics.deflectors.beam_shift = NBD["bs"]
+    m.detectors.screen.retract()
+    m.optics.projector_mode = ProjectorMode.DIFFRACTION
+    cls = {round(v.nominal * 1e3): v for v in m.optics.camera_length.available_values}
+    if "rate_cl" not in NBD:
+        m.optics.camera_length.value = cls[590]
+        im = m.acquisition.acquire_camera_image_advanced(CameraAcquisitionSettings(
+            camera_detector=CameraType.BM_CETA, size=n, exposure_time=0.01, frame_combining=1))
+        d = im.data.astype(float)
+        e_frame = (d.max() - np.median(d)) / (COUNTS_PER_E * (NATIVE_PX / n) ** 2)
+        r590 = e_frame / 0.01
+        cl = 460 if r590 * (590 / 460) ** 2 < 0.5 * DAMAGE else 590
+        NBD["rate_cl"] = (cl, r590 * (590 / cl) ** 2)
+        log("  nbd dose: %.3g e/px/s at 590 mm -> CL %d mm, %.3g e/px/s" % (r590, cl, NBD["rate_cl"][1]))
+    cl, rate = NBD["rate_cl"]
+    m.optics.camera_length.value = cls[cl]
+    t = float(np.clip(frames * fill * FULL_WELL / rate, 0.005, 4.0))
+    im = m.acquisition.acquire_camera_image_advanced(CameraAcquisitionSettings(
+        camera_detector=CameraType.BM_CETA, size=n, exposure_time=t, frame_combining=frames))
+    return im.data.astype(float), im.metadata.binary_result.pixel_size.x * 1e-9
+
+def _nf():
+    import os, sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import nbd_fit
+    return nbd_fit
+
+# camera-frame tilt (mrad) per stage tilt (deg): measured on the twin (seed 11, 590 mm): v ~ 17.5 * [[0, -1], [1, 0]]
+# (rows: v_x, v_y; columns: alpha, beta). Only the starting guess; corrected after every step (Broyden).
+J_TILT0 = np.array([[0.0, -17.45], [17.45, 0.0]])
+
+def tilt_abs(m, a_deg, b_deg, bl_deg=0.3):
+    """Stage tilt to (alpha, beta), always approached from below (backlash 0.02-0.08 deg)."""
+    m.specimen.stage.absolute_move(StagePosition(a=math.radians(a_deg - bl_deg), b=math.radians(b_deg - bl_deg)))
+    m.specimen.stage.absolute_move(StagePosition(a=math.radians(a_deg), b=math.radians(b_deg)))
+
+def align_zone_axis(m, recentre=None, max_iter=7, tol_mrad=2.5, log=print, cryst="MgO"):
+    """Closed-loop zone-axis alignment of the centred particle with NBD ([001] of a rock-salt crystal).
+    Each round: recentre the particle (imaging), NBD pattern with the stored beam, fit -> v (zone axis vs beam, mrad,
+    camera frame); the lattice origin vs the transmitted disc gives the beam tilt tau (in the twin); the tilt that
+    is scored (zone axis vs optical axis) is e = v - tau. Step: d(alpha, beta) = -J^-1 e (J = J_TILT0 to start,
+    Broyden after each step); a step that makes |e| worse is undone and J re-measured from it.
+    recentre(): callable that brings the particle back to the image centre in imaging mode (after each tilt).
+    Returns dict with the last estimate. Ends in imaging mode with the imaging beam."""
+    from autoscript_tem_microscope_client.enumerations import ProjectorMode
+    NF = _nf()
+    J = J_TILT0.copy(); pats = []; hist = []
+    p = m.specimen.stage.position; ab = np.array([math.degrees(p.a), math.degrees(p.b)])
+    best = None
+    try:
+        for it in range(max_iter):
+            pat, pxi = nbd_pattern(m, log=log)
+            m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+            pats.append(pat)
+            off, psi, _ = NF.lattice(pats[-4:], pxi)          # origin offset and lattice angle (common to the run)
+            mpp = pxi * LAM_NM * 1e3
+            tau = np.array([off[1] * mpp, -off[0] * mpp])
+            f = NF.analyse(pat, pxi, off, psi)
+            e = f["v"] * 1e3 - tau
+            hist.append((ab.copy(), e.copy(), f))
+            log("  zone %d: alpha %.2f beta %.2f: tilt off the zone %.1f mrad (v %s, tau %s, res %.3f)" % (
+                it, ab[0], ab[1], np.hypot(*e), np.round(f["v"] * 1e3, 1), np.round(tau, 1), f["res"]))
+            if f["res"] > 0.05:
+                log("  zone %d: poor fit (res %.3f): not a single-crystal [001] pattern? stop" % (it, f["res"]))
+                break
+            if best is None or np.hypot(*e) < np.hypot(*best[1]):
+                best = (ab.copy(), e.copy())
+            if len(hist) >= 2:
+                dab = hist[-1][0] - hist[-2][0]; de = hist[-1][1] - hist[-2][1]
+                if np.hypot(*dab) > 0.05:
+                    J = J + np.outer(de - J @ dab, dab) / float(dab @ dab)      # Broyden
+                    sv = np.linalg.svd(J, compute_uv=False)
+                    if not (8 < sv.min() and sv.max() < 35):                       # implausible: back to the prior
+                        J = J_TILT0.copy()
+            if np.hypot(*e) < tol_mrad:
+                break
+            if len(hist) >= 2 and np.hypot(*e) > np.hypot(*hist[-2][1]) + 3:
+                # worse: go back to the best tilt and take a smaller step from there
+                ab_b, e_b = best
+                step = -0.5 * np.linalg.solve(J, e_b)
+            else:
+                ab_b, e_b = ab, e
+                step = -np.linalg.solve(J, e)
+            step = step * min(1.0, 4.0 / max(np.hypot(*step), 1e-9))           # at most 4 deg per step
+            ab = ab_b + step
+            tilt_abs(m, ab[0], ab[1])
+            if recentre is not None:
+                recentre()
+        # finish at the best tilt seen
+        if best is not None and np.hypot(*(best[0] - ab)) > 0.01:
+            ab = best[0]; tilt_abs(m, ab[0], ab[1])
+            if recentre is not None:
+                recentre()
+    finally:
+        m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+    return dict(alpha=ab[0], beta=ab[1], err_mrad=float(np.hypot(*best[1])) if best else None, n=len(hist))
+
+
+def make_ref(m, mag=245000, dfu=-2.0, t=1.0):
+    """Reference frame of the centred particle for recentre_ref (defocused for contrast)."""
+    im, px = search_shot(m, mag, defocus_um=dfu, t=t); _PX[round(mag)] = px
+    return dict(im=im, px=px, mag=mag, dfu=dfu, t=t)
+
+def recentre_ref(m, ref, it=3, tol_px=2.0, log=print):
+    """Bring the field back to the reference frame (particle at the centre) after a tilt: phase correlation of a new
+    frame with the reference (no detection, cannot jump to another particle), stage move through the matrix
+    (calibrated, else scaled, else calibrated here), Broyden-corrected. Moves end in +x, +y (backlash)."""
+    mag = ref["mag"]
+    M = _CAL.get(round(mag))
+    if M is None:
+        M = scaled_matrix(mag, ref["px"])
+    if M is None:
+        M = calibrate_checked(m, mag, ref["dfu"], t=ref["t"], log=log)
+        if M is None:
+            M = calibrate(m, mag, ref["dfu"], t=ref["t"])
+    M = np.array(M, float); prev = None
+    for k in range(it):
+        im, _ = search_shot(m, mag, defocus_um=ref["dfu"], t=ref["t"])
+        sft = xcorr_shift(im, ref["im"])                    # where the reference content now is (rows, cols)
+        if prev is not None and np.hypot(*(sft - prev[0])) > 3:
+            seen = sft - prev[0]; d = prev[1]
+            M = M + np.outer(d - M @ seen, seen) / float(seen @ seen)    # Broyden: move d gave picture shift seen
+        if np.hypot(*sft) < tol_px:
+            break
+        d = -(M @ sft)
+        lim = 0.3 * 512 * ref["px"]
+        if np.hypot(*d) > lim:
+            d *= lim / np.hypot(*d)
+        move_rel_bl(m, dx=float(d[0]), dy=float(d[1])); prev = (sft, d)
+    _CAL[round(mag)] = M
+    return float(np.hypot(*sft))

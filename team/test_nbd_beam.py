@@ -23,7 +23,7 @@ for seed in [int(a) for a in sys.argv[1:]] or [11]:
         L.shot(m, 512, 0.2); c = truth()["centre_nm"]
         print("seed %d: cube %.1f nm, view centre off the cube by %.1f nm" % (seed, q["size_nm"]["a"], math.hypot(q["x_nm"] - c[0], q["y_nm"] - c[1])))
         t0 = time.time()
-        L.nbd_beam_setup(m)
+        L.NBD["verbose"] = 1; L.nbd_beam_setup(m)
         print("  set-up %.0f s" % (time.time() - t0))
         m.detectors.screen.insert(); m.optics.projector_mode = ProjectorMode.DIFFRACTION
         m.acquisition.acquire_camera_image(CameraType.FLUCAM, 512, 0.01); tb = truth()
