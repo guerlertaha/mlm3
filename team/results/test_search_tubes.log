@@ -1,0 +1,43 @@
+  overview 46000 x tile 0: nothing
+  overview 46000 x tile 1: 1 objects, pick at 159 px from centre
+  centre 46000 x it 0: offset 22.3 px
+  centre 46000 x it 1: offset 5.9 px
+  centre 46000 x it 2: offset 2.8 px
+nanotubes_on_lacey seed 2026: found True | TRUTH object at centre 46 kx: graphite nanotube, offset 0.083 | z err -3.0 um | 65 s (coarse z 33 s)
+  overview 46000 x tile 0: nothing
+  overview 46000 x tile 1: nothing
+  overview 46000 x tile 2: nothing
+  overview 46000 x tile 3: 1 objects, pick at 261 px from centre
+  centre 46000 x it 0: offset 75.9 px
+  centre: particle lost
+  overview: centring at 46000 x failed
+nanotubes_on_lacey seed 11: found True | TRUTH object at centre 46 kx: None, offset None | z err 4.4 um | 74 s (coarse z 37 s)
+  overview 46000 x tile 0: nothing
+  overview 46000 x tile 1: nothing
+  overview 46000 x tile 2: nothing
+  overview 46000 x tile 3: nothing
+  overview 46000 x tile 4: 2 objects, pick at 203 px from centre
+  centre 46000 x it 0: offset 124.8 px
+  centre 46000 x it 1: offset 84.4 px
+  centre 46000 x it 2: offset 34.8 px
+  centre 46000 x it 3: offset 34.0 px
+  centre 46000 x it 4: offset 15.5 px
+  overview: centring at 46000 x failed
+nanotubes_on_lacey seed 7: found True | TRUTH object at centre 46 kx: graphite nanotube, offset 0.112 | z err -3.5 um | 99 s (coarse z 39 s)
+  overview 46000 x tile 0: nothing
+  overview 46000 x tile 1: nothing
+  overview 46000 x tile 2: nothing
+  overview 46000 x tile 3: nothing
+  overview 46000 x tile 4: nothing
+  overview 46000 x tile 5: nothing
+  overview 46000 x tile 6: nothing
+  overview 46000 x tile 7: nothing
+  overview 46000 x tile 8: nothing
+  overview 46000 x tile 9: nothing
+  overview 46000 x tile 10: nothing
+  overview 46000 x tile 11: 1 objects, pick at 111 px from centre
+  centre 46000 x it 0: offset 38.5 px
+  centre 46000 x it 1: offset 8.2 px
+  centre 46000 x it 2: offset 1.7 px
+nanotubes_on_lacey seed 3: found True | TRUTH object at centre 46 kx: graphite nanotube, offset 0.14 | z err -9.4 um | 120 s (coarse z 38 s)
+lod: {"mode": "progressive", "lod": "auto", "cached": 0, "busy": false, "queued": false, "done": 0, "failed": 0}

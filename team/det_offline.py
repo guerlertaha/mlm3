@@ -240,3 +240,96 @@ def find_lines(im, px, width_nm=(30, 110), length_nm=(80, 400), k=5.0, straight=
         out.append(dict(x=float(x), y=float(y), length_nm=float(L_nm), angle_deg=float(np.degrees(p.orientation)),
                         strength=float(p.intensity_mean), r_px=math.hypot(x - c0, y - c0)))
     return sorted(out, key=lambda q: -q["strength"])
+
+
+def find_tubes(im, px, sigma_px=1.0, k=4.0, strand_k=6.0, min_len_nm=200.0, gap_px=6, border=BORDER):
+    """Nanotubes at 46 kx: perfectly straight, ~1 px wide dark lines crossing holes and strands.
+    1. flatten; 2. thin dark-ridge response (largest Hessian eigenvalue > 0, other small) at sigma_px, z-score;
+    3. mask thick structures (carbon strands: strong response at 3x sigma, dilated); 4. probabilistic Hough on the
+    remaining thin ridges; keep segments >= min_len_nm. Returns segments with their midpoint (x, y)."""
+    from skimage.transform import probabilistic_hough_line
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+
+    def ridge(s):
+        hxx = ndi.gaussian_filter(g, s, order=(0, 2)); hyy = ndi.gaussian_filter(g, s, order=(2, 0))
+        hxy = ndi.gaussian_filter(g, s, order=(1, 1))
+        tr = hxx + hyy; disc = np.sqrt(((hxx - hyy) / 2) ** 2 + hxy ** 2)
+        l1, l2 = tr / 2 + disc, tr / 2 - disc            # dark line: l1 large positive, l2 ~ 0
+        r = np.where((l1 > 0) & (np.abs(l2) < 0.5 * l1), l1, 0.0)
+        rp = r[r > 0]; med = np.median(rp); mad = np.median(np.abs(rp - med)) / 0.6745 + 1e-12
+        return np.where(r > 0, (r - med) / mad, -9.0)
+
+    thin = ridge(sigma_px)
+    thick = np.abs(ndi.gaussian_filter(g, 3 * sigma_px) - ndi.gaussian_filter(g, 12 * sigma_px))
+    tm = np.median(thick); tmad = np.median(np.abs(thick - tm)) / 0.6745 + 1e-12
+    strands = ndi.binary_dilation((thick - tm) / tmad > strand_k, iterations=3)
+    mask = (thin > k) & ~strands
+    L_px = min_len_nm * 1e-9 / px
+    segs = probabilistic_hough_line(mask, threshold=10, line_length=int(L_px), line_gap=gap_px, rng=0)
+    out = []
+    for (x0, y0), (x1, y1) in segs:
+        x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        if min(x, y) < border * n or max(x, y) > (1 - border) * n:
+            continue
+        ln = math.hypot(x1 - x0, y1 - y0)
+        out.append(dict(x=float(x), y=float(y), length_nm=ln * px * 1e9, strength=float(ln),
+                        seg=((x0, y0), (x1, y1)), r_px=math.hypot(x - c0, y - c0)))
+    # merge collinear duplicates: keep the longest per 15 px midpoint neighbourhood
+    out.sort(key=lambda q: -q["strength"]); keep = []
+    for q in out:
+        if all(math.hypot(q["x"] - o["x"], q["y"] - o["y"]) > 15 for o in keep):
+            keep.append(q)
+    return keep
+
+
+def find_tubes2(im, px, sigma_px=1.0, k=3.0, peak_z=8.0, strand_k=6.0, min_len_nm=150.0, max_gap_px=10,
+                border=BORDER, n_peaks=5):
+    """Like find_tubes, but a full Hough transform with a significance test: a straight tube collects many votes
+    on one line, noise spreads evenly. Accumulator z-score (median/MAD over the accumulator) > peak_z, then the
+    longest run of supporting pixels (within 1.5 px of the line, gaps <= max_gap_px) must be >= min_len_nm."""
+    from skimage.transform import hough_line, hough_line_peaks
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+    hxx = ndi.gaussian_filter(g, sigma_px, order=(0, 2)); hyy = ndi.gaussian_filter(g, sigma_px, order=(2, 0))
+    hxy = ndi.gaussian_filter(g, sigma_px, order=(1, 1))
+    tr = hxx + hyy; disc = np.sqrt(((hxx - hyy) / 2) ** 2 + hxy ** 2)
+    l1, l2 = tr / 2 + disc, tr / 2 - disc
+    r = np.where((l1 > 0) & (np.abs(l2) < 0.5 * l1), l1, 0.0)
+    rp = r[r > 0]; med = np.median(rp); thin = np.where(r > 0, (r - med) / (np.median(np.abs(rp - med)) / 0.6745 + 1e-12), -9.0)
+    thick = np.abs(ndi.gaussian_filter(g, 3 * sigma_px) - ndi.gaussian_filter(g, 12 * sigma_px))
+    tm = np.median(thick); strands = ndi.binary_dilation((thick - tm) / (np.median(np.abs(thick - tm)) / 0.6745 + 1e-12)
+                                                         > strand_k, iterations=3)
+    mask = (thin > k) & ~strands
+    b = int(border * n); mask[:b] = mask[-b:] = False; mask[:, :b] = mask[:, -b:] = False
+    H, th, rho = hough_line(mask, theta=np.linspace(-np.pi / 2, np.pi / 2, 360, endpoint=False))
+    Hm = np.median(H[H > 0]) if (H > 0).any() else 0.0
+    Hs = np.median(np.abs(H[H > 0] - Hm)) / 0.6745 + 1e-9 if (H > 0).any() else 1.0
+    ys, xs = np.nonzero(mask)
+    out = []
+    for votes, ang, dist in zip(*hough_line_peaks(H, th, rho, num_peaks=n_peaks, min_distance=9, min_angle=5)):
+        z = (votes - Hm) / Hs
+        if z < peak_z:
+            continue
+        dperp = xs * np.cos(ang) + ys * np.sin(ang) - dist
+        on = np.abs(dperp) < 1.5
+        if on.sum() < 5:
+            continue
+        t = -xs[on] * np.sin(ang) + ys[on] * np.cos(ang); o = np.argsort(t); ts = t[o]
+        runs = np.split(np.arange(len(ts)), np.nonzero(np.diff(ts) > max_gap_px)[0] + 1)
+        best = max(runs, key=lambda rr: ts[rr[-1]] - ts[rr[0]])
+        ln = ts[best[-1]] - ts[best[0]]
+        if ln * px * 1e9 < min_len_nm:
+            continue
+        sel = o[best]; x, y = float(xs[on][sel].mean()), float(ys[on][sel].mean())
+        fill = len(best) / max(ln, 1.0)
+        # mean ridge z sampled along the segment (1 px steps), robust to the mask threshold
+        tt = np.arange(ts[best[0]], ts[best[-1]] + 1)
+        cx, cy = dist * np.cos(ang), dist * np.sin(ang)
+        sx, sy = cx - tt * np.sin(ang), cy + tt * np.cos(ang)
+        ok = (sx >= 0) & (sx < n - 1) & (sy >= 0) & (sy < n - 1)
+        prof = ndi.map_coordinates(np.maximum(ndi.maximum_filter(thin, 3), -1), [sy[ok], sx[ok]], order=1)
+        out.append(dict(x=x, y=y, length_nm=ln * px * 1e9, strength=float(z), fill=float(fill),
+                        contrast=float(np.median(prof)) if len(prof) else 0.0, angle_deg=float(np.degrees(ang)),
+                        r_px=math.hypot(x - c0, y - c0)))
+    return sorted(out, key=lambda q: -q["strength"])

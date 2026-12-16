@@ -177,7 +177,7 @@ def find_particles2(im, px, size_nm=None, sample=None, min_sep_nm=45.0, border=0
     return sorted(out, key=lambda a: a["r_px"])
 
 LINES = {"needles_on_holey": dict(width_nm=(30, 110), length_nm=(80, 400), k=4.0),
-         "nanotubes_on_lacey": dict(width_nm=(3, 15), length_nm=(150, 1500), k=6.0)}   # nanotubes: not working yet
+         "nanotubes_on_lacey": dict(width_nm=(3, 15), length_nm=(150, 1500), k=6.0)}   # nanotubes: unused, see find_tubes
 
 def find_lines(im, px, width_nm=(30, 110), length_nm=(80, 400), k=5.0, border=0.08):
     """Straight finite segments (needles): Hessian ridge response (one large eigenvalue, the other < 0.4 of it) at
@@ -242,27 +242,98 @@ def find_objects(im, px, sample=None):
     """The detector for this specimen: segments for needles (and nanotubes); dark spots for Ag prisms at low
     magnification (px > 5 nm); Hessian blobs (find_particles2) otherwise."""
     sample = SAMPLE if sample is None else sample
+    if sample == "nanotubes_on_lacey":
+        return find_tubes(im, px)
     if sample in LINES:
         return find_lines(im, px, **LINES[sample])
     if sample == "Ag_nanoprisms" and px > 5e-9:
         return find_dark(im, px)
     return find_particles2(im, px, sample=sample)
 
+def find_tubes(im, px, k=3.0, min_strength=30.0, min_contrast=6.0, strand_k=6.0, min_len_nm=150.0, max_gap_px=10,
+               border=0.08, n_peaks=5):
+    """Nanotubes (~2.5 nm wide, 0.4-1 um long, perfectly straight): thin dark-ridge mask (Hessian at sigma ~ tube
+    width, thick lacey strands masked out), full Hough transform, per peak the longest run of supporting pixels.
+    Accepted if Hough z >= min_strength and median ridge z along the segment >= min_contrast. Offline (60 frames
+    with a tube at 46 kx): top-1 correct 19/20 at -12 um, 13/20 at -8 um, 3/20 at -4 um; false alarms 3/18 empty frames."""
+    from scipy import ndimage as ndi
+    from skimage.transform import hough_line, hough_line_peaks
+    s = max(1.0, 2.5e-9 / px)
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+    hxx = ndi.gaussian_filter(g, s, order=(0, 2)); hyy = ndi.gaussian_filter(g, s, order=(2, 0))
+    hxy = ndi.gaussian_filter(g, s, order=(1, 1))
+    tr = hxx + hyy; disc = np.sqrt(((hxx - hyy) / 2) ** 2 + hxy ** 2)
+    l1, l2 = tr / 2 + disc, tr / 2 - disc
+    r = np.where((l1 > 0) & (np.abs(l2) < 0.5 * l1), l1, 0.0)
+    rp = r[r > 0]
+    if rp.size == 0:
+        return []
+    med = np.median(rp); thin = np.where(r > 0, (r - med) / (np.median(np.abs(rp - med)) / 0.6745 + 1e-12), -9.0)
+    thick = np.abs(ndi.gaussian_filter(g, 3 * s) - ndi.gaussian_filter(g, 12 * s))
+    tm = np.median(thick)
+    strands = ndi.binary_dilation((thick - tm) / (np.median(np.abs(thick - tm)) / 0.6745 + 1e-12) > strand_k, iterations=3)
+    mask = (thin > k) & ~strands
+    b = int(border * n); mask[:b] = mask[-b:] = False; mask[:, :b] = mask[:, -b:] = False
+    if not mask.any():
+        return []
+    H, th, rho = hough_line(mask, theta=np.linspace(-np.pi / 2, np.pi / 2, 360, endpoint=False))
+    Hp = H[H > 0]; Hm = np.median(Hp); Hs = np.median(np.abs(Hp - Hm)) / 0.6745 + 1e-9
+    ys, xs = np.nonzero(mask); thin_mx = np.maximum(ndi.maximum_filter(thin, 3), -1)
+    out = []
+    for votes, ang, dist in zip(*hough_line_peaks(H, th, rho, num_peaks=n_peaks, min_distance=9, min_angle=5)):
+        z = (votes - Hm) / Hs
+        if z < min_strength:
+            continue
+        on = np.abs(xs * np.cos(ang) + ys * np.sin(ang) - dist) < 1.5
+        if on.sum() < 5:
+            continue
+        t = -xs[on] * np.sin(ang) + ys[on] * np.cos(ang); o = np.argsort(t); ts = t[o]
+        runs = np.split(np.arange(len(ts)), np.nonzero(np.diff(ts) > max_gap_px)[0] + 1)
+        best = max(runs, key=lambda rr: ts[rr[-1]] - ts[rr[0]])
+        ln = ts[best[-1]] - ts[best[0]]
+        if ln * px * 1e9 < min_len_nm:
+            continue
+        tt = np.arange(ts[best[0]], ts[best[-1]] + 1)
+        sx = dist * np.cos(ang) - tt * np.sin(ang); sy = dist * np.sin(ang) + tt * np.cos(ang)
+        ok = (sx >= 0) & (sx < n - 1) & (sy >= 0) & (sy < n - 1)
+        contrast = float(np.median(ndi.map_coordinates(thin_mx, [sy[ok], sx[ok]], order=1))) if ok.any() else 0.0
+        if contrast < min_contrast:
+            continue
+        sel = o[best]; x, y = float(xs[on][sel].mean()), float(ys[on][sel].mean())
+        out.append(dict(x=x, y=y, length_nm=ln * px * 1e9, strength=float(z), contrast=contrast,
+                        angle_deg=float(np.degrees(ang)), r_px=math.hypot(x - c0, y - c0)))
+    return sorted(out, key=lambda q: -q["strength"])
+
+
 # Overview for the search: magnification, defocus (um), exposure (s). Sparse specimens (6x6 um holds ~28 needles,
 # ~10 prisms) start at the lowest SA magnification (field ~7 um); dense ones at 46 kx (field 1.3 um).
 OVERVIEW = {"needles_on_holey": (8300, -8.0, 1.0), "Ag_nanoprisms": (8300, -8.0, 1.0),
-            "nanotubes_on_lacey": (21500, -8.0, 1.0)}
+            "nanotubes_on_lacey": (46000, -14.0, 1.0)}   # tubes ~2.5 nm wide: only visible at 46 kx, best at -12 um
 OVERVIEW_DEFAULT = (46000, -8.0, 1.0)
 
-def overview_search(m, sample=None, max_tiles=9, n_cand=3, log=print):
+def _spiral(n):
+    """First n cells of a square spiral around (0, 0): (0,0), (1,0), (1,1), (0,1), (-1,1), ..."""
+    out = [(0, 0)]; x = y = 0; d = [(1, 0), (0, 1), (-1, 0), (0, -1)]; k = 0; leg = 1
+    while len(out) < n:
+        for _ in range(2):
+            for _ in range(leg):
+                x += d[k % 4][0]; y += d[k % 4][1]; out.append((x, y))
+            k += 1
+        leg += 1
+    return out[:n]
+
+MAX_TILES = {"nanotubes_on_lacey": 25}    # 46 kx tiles (~1 um each) for few, thin tubes
+
+def overview_search(m, sample=None, max_tiles=None, n_cand=3, log=print):
     """Find an object and centre it at the overview magnification; then, for sparse specimens, again at 46 kx.
     No object in the frame: step the stage by 0.8 field along a square spiral (up to max_tiles frames).
     Returns the picked detection at the last magnification, or None."""
     sample = SAMPLE if sample is None else sample
     mag, dfu, t = OVERVIEW.get(sample, OVERVIEW_DEFAULT)
-    spiral = [(0, 0), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+    spiral = _spiral(max_tiles or MAX_TILES.get(sample, 9))
     pick = None
-    for i, (sx, sy) in enumerate(spiral[:max_tiles]):
+    for i, (sx, sy) in enumerate(spiral):
         if i:
             px_m = _last_px.get(round(mag), 14e-9)
             step = 0.8 * 512 * px_m
@@ -271,7 +342,7 @@ def overview_search(m, sample=None, max_tiles=9, n_cand=3, log=print):
         im, px = search_shot(m, mag, defocus_um=dfu, t=t); _last_px[round(mag)] = px
         ps = find_objects(im, px, sample)
         if ps:
-            pick = pick_particle(ps) if mag >= 46000 else max(ps, key=lambda p: p["strength"])
+            pick = pick_particle(ps) if mag >= 46000 and "isolated" in ps[0] else max(ps, key=lambda p: p["strength"])
             log("  overview %d x tile %d: %d objects, pick at %.0f px from centre" % (mag, i, len(ps), pick["r_px"]))
             break
         log("  overview %d x tile %d: nothing" % (mag, i))
