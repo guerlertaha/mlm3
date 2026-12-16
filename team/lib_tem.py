@@ -127,6 +127,7 @@ def find_particles(im, px, size_nm=(6, 40), min_sep_nm=45.0, border=0.08):
 # Equivalent-diameter range per specimen (nm), from the twin's truth at 46 kx (p5/p95, widened). The sample name
 # is an argument of run(), so this is allowed knowledge. Elongated objects (needles, nanotubes) are not handled
 # well by find_particles2 (its line rejection suppresses them).
+SAMPLE = None    # set lib_tem.SAMPLE = sample at the start of run(): centre_on / zoom_and_centre use its size range
 SIZE_NM = {"MgO_small_cubes": (6, 30), "Au_on_holey_carbon": (3, 15), "FeOx_core_shell": (8, 25),
            "MgO_cubes_on_lacey": (8, 60), "MgO_Au_ZnO_powder": (6, 70), "Ag_nanoprisms": (10, 80),
            "needles_on_holey": (30, 120), "nanotubes_on_lacey": (10, 60)}
@@ -218,7 +219,7 @@ def centre_on(m, mag, pick, defocus_um=-8.0, n=512, t=1.0, tol_px=4, max_iter=5,
         d = -(M @ v)
         move_rel(m, dx=float(d[0]), dy=float(d[1]))
         im, px = search_shot(m, mag, defocus_um, n, t)
-        ps = find_particles(im, px)
+        ps = find_particles2(im, px, sample=SAMPLE)
         if not ps:
             log("  centre: particle lost"); return False
         tgt = np.array([ps[0]["y"], ps[0]["x"]])
@@ -246,7 +247,7 @@ def zoom_and_centre(m, zoom=ZOOM, log=print):
     the centre, checked calibration, closed-loop centring."""
     for mag, dfu, t in zoom:
         im, px = search_shot(m, mag, defocus_um=dfu, t=t)
-        ps = find_particles(im, px, size_nm=(6, 40), min_sep_nm=0)
+        ps = find_particles2(im, px, sample=SAMPLE, min_sep_nm=0)
         if not ps:
             log("  zoom %d x: no blob" % mag); return False
         if round(mag) not in _CAL:
@@ -254,7 +255,7 @@ def zoom_and_centre(m, zoom=ZOOM, log=print):
             if calibrate_checked(m, mag, dfu, t=t, log=log) is None:
                 log("  zoom %d x: no calibration" % mag); return False
             im, px = search_shot(m, mag, defocus_um=dfu, t=t)
-            ps = find_particles(im, px, size_nm=(6, 40), min_sep_nm=0)
+            ps = find_particles2(im, px, sample=SAMPLE, min_sep_nm=0)
             if not ps:
                 log("  zoom %d x: blob lost after calibration" % mag); return False
         ok = centre_on(m, mag, ps[0], defocus_um=dfu, t=t, log=log)
