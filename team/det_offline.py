@@ -182,3 +182,61 @@ if __name__ == "__main__":
         show(name, evaluate(data, DETECTORS[name]))
     if a.plot:
         plot(data, a.plot, DETECTORS[a.plot], "offline_%s.png" % a.plot)
+
+
+# ------------------------------------------------------------------ elongated objects (needles, nanotubes)
+def match_mask(dets, d, dilate_px=3):
+    """For elongated truth: a detection is a TP if its point lies on a (dilated) truth particle instance not yet
+    matched. Returns tp, fp, fn, used ids. Truth instances whose pixels lie entirely in the outer border are ignored."""
+    lab, inst = d["labels"], d["inst"]; n = lab.shape[0]; b = int(BORDER * n)
+    sel = lab == 2
+    inner = np.zeros_like(sel); inner[b:n - b, b:n - b] = True
+    ids = set(np.unique(inst[sel & inner]).tolist()) - {0}
+    grown = ndi.grey_dilation(np.where(sel, inst, 0), size=2 * dilate_px + 1)
+    used = set(); tp = 0
+    for q in sorted(dets, key=lambda q: -q.get("strength", 0)):
+        i = int(grown[int(round(q["y"])), int(round(q["x"]))])
+        q["tp"] = i in ids and i not in used
+        if q["tp"]:
+            used.add(i); tp += 1
+    return tp, len(dets) - tp, len(ids) - len(used), used
+
+
+def find_lines(im, px, width_nm=(30, 110), length_nm=(80, 400), k=5.0, straight=0.8, border=BORDER):
+    """Straight, finite line segments (needles, nanotubes): ridge response of the Hessian at scales matched to the
+    width (one large eigenvalue, the other small), threshold k (median/MAD), connected components, kept if their
+    length is in length_nm and they are straight (major axis / skeleton-free proxy: filled-bbox elongation).
+    Lacey/holey carbon edges are long and curved, so length and straightness reject most of them."""
+    from skimage.measure import label, regionprops
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+    w_px = [w * 1e-9 / px for w in width_nm]
+    resp = np.zeros_like(g)
+    for s in np.geomspace(max(0.7, w_px[0] / 2.5), max(0.8, w_px[1] / 2.5), 4):
+        hxx = ndi.gaussian_filter(g, s, order=(0, 2)); hyy = ndi.gaussian_filter(g, s, order=(2, 0))
+        hxy = ndi.gaussian_filter(g, s, order=(1, 1))
+        tr = hxx + hyy; disc = np.sqrt(((hxx - hyy) / 2) ** 2 + hxy ** 2)
+        l1, l2 = tr / 2 + disc, tr / 2 - disc
+        big = np.maximum(np.abs(l1), np.abs(l2)); small = np.minimum(np.abs(l1), np.abs(l2))
+        med = np.median(big); mad = np.median(np.abs(big - med)) / 0.6745 + 1e-12
+        r = np.where(small < 0.4 * big, (big - med) / mad, 0.0)
+        resp = np.maximum(resp, r)
+    lab = label(resp > k)
+    out = []
+    for p in regionprops(lab, intensity_image=resp):
+        L_nm = p.major_axis_length * px * 1e9
+        if not (length_nm[0] <= L_nm <= length_nm[1]):
+            continue
+        elong = p.major_axis_length / max(p.minor_axis_length, 1.0)
+        fill = p.area / max(p.major_axis_length * max(p.minor_axis_length, 1.0), 1.0)
+        if elong < 3.0 or fill < straight * 0.5:
+            continue
+        coords = p.coords; j = int(np.argmax(resp[coords[:, 0], coords[:, 1]]))
+        cy, cx = p.centroid
+        # the point on the segment nearest its centroid (a curved blob's centroid can lie off it)
+        k2 = int(np.argmin((coords[:, 0] - cy) ** 2 + (coords[:, 1] - cx) ** 2)); y, x = coords[k2]
+        if min(x, y) < border * n or max(x, y) > (1 - border) * n:
+            continue
+        out.append(dict(x=float(x), y=float(y), length_nm=float(L_nm), angle_deg=float(np.degrees(p.orientation)),
+                        strength=float(p.intensity_mean), r_px=math.hypot(x - c0, y - c0)))
+    return sorted(out, key=lambda q: -q["strength"])
