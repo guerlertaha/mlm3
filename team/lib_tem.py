@@ -216,13 +216,37 @@ def find_lines(im, px, width_nm=(30, 110), length_nm=(80, 400), k=5.0, border=0.
                         r_px=math.hypot(x - c0, y - c0)))
     return sorted(out, key=lambda a: a["r_px"])
 
+def find_dark(im, px, d_nm=50.0, k=5.0, ctx=5.0, border=0.08):
+    """Compact spots darker than their surroundings (heavy-metal particles, e.g. Ag prisms, which sit on carbon
+    strands where Hessian blob tests fail): smoothed frame vs a median background over ctx diameters, z-score
+    (median/MAD), local maxima over 2 diameters. Ag at 8.3 kx, 1 s, -8 um (11 seeds): darkest spot is a prism in
+    7/11 frames, one of the 3 darkest in 9/11 (find_particles2: 4/11). Sorted by r_px; 'strength' = z."""
+    from scipy import ndimage as ndi
+    im = np.asarray(im, float)
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+    d = d_nm * 1e-9 / px
+    sm = ndi.gaussian_filter(g, max(0.7, d / 4))
+    r = ndi.median_filter(sm, size=int(max(5, ctx * d)) | 1) - sm
+    med = np.median(r); z = (r - med) / (np.median(np.abs(r - med)) / 0.6745 + 1e-12)
+    mx = ndi.maximum_filter(z, size=max(3, int(2 * d)))
+    out = []
+    for y, x in np.argwhere((z == mx) & (z > k)):
+        if min(x, y) < border * n or max(x, y) > (1 - border) * n:
+            continue
+        out.append(dict(x=float(x), y=float(y), strength=float(z[y, x]), d_nm=d_nm, isolated=True,
+                        r_px=math.hypot(x - c0, y - c0)))
+    return sorted(out, key=lambda a: a["r_px"])
+
 def find_objects(im, px, sample=None):
-    """The detector for this specimen: segments for needles (and nanotubes), blobs otherwise. Ag prisms at low
-    magnification (px > 5 nm) need a higher threshold (k 16: 3 TP / 0 FP at 8.3 kx)."""
+    """The detector for this specimen: segments for needles (and nanotubes); dark spots for Ag prisms at low
+    magnification (px > 5 nm); Hessian blobs (find_particles2) otherwise."""
     sample = SAMPLE if sample is None else sample
     if sample in LINES:
         return find_lines(im, px, **LINES[sample])
-    return find_particles2(im, px, sample=sample, k=16.0 if (sample == "Ag_nanoprisms" and px > 5e-9) else 12.0)
+    if sample == "Ag_nanoprisms" and px > 5e-9:
+        return find_dark(im, px)
+    return find_particles2(im, px, sample=sample)
 
 # Overview for the search: magnification, defocus (um), exposure (s). Sparse specimens (6x6 um holds ~28 needles,
 # ~10 prisms) start at the lowest SA magnification (field ~7 um); dense ones at 46 kx (field 1.3 um).
@@ -230,7 +254,7 @@ OVERVIEW = {"needles_on_holey": (8300, -8.0, 1.0), "Ag_nanoprisms": (8300, -8.0,
             "nanotubes_on_lacey": (21500, -8.0, 1.0)}
 OVERVIEW_DEFAULT = (46000, -8.0, 1.0)
 
-def overview_search(m, sample=None, max_tiles=9, log=print):
+def overview_search(m, sample=None, max_tiles=9, n_cand=3, log=print):
     """Find an object and centre it at the overview magnification; then, for sparse specimens, again at 46 kx.
     No object in the frame: step the stage by 0.8 field along a square spiral (up to max_tiles frames).
     Returns the picked detection at the last magnification, or None."""
@@ -253,16 +277,31 @@ def overview_search(m, sample=None, max_tiles=9, log=print):
         log("  overview %d x tile %d: nothing" % (mag, i))
     if pick is None:
         return None
-    if not centre_on(m, mag, pick, defocus_um=dfu, t=t, log=log):
-        log("  overview: centring at %d x failed" % mag)
-    if mag < 46000:                                    # hand over to 46 kx: the object nearest the centre
+    if mag >= 46000:                                   # dense specimen: centre the pick, done
+        if not centre_on(m, mag, pick, defocus_um=dfu, t=t, log=log):
+            log("  overview: centring at %d x failed" % mag)
+        return pick
+    # sparse specimen: try the n_cand strongest candidates; each must show an object near the centre at 46 kx
+    p0 = m.specimen.stage.position; first = None
+    for j, cand in enumerate(sorted(ps, key=lambda p: -p["strength"])[:n_cand]):
+        if j:
+            m.specimen.stage.absolute_move(StagePosition(x=p0.x, y=p0.y)); set_mag(m, mag)
+        ok = centre_on(m, mag, cand, defocus_um=dfu, t=t, log=log)
+        if not ok:
+            log("  overview: centring candidate %d at %d x failed" % (j, mag))
+        if first is None and ok:
+            q = m.specimen.stage.position; first = (q.x, q.y, cand)
         im, px = search_shot(m, 46000, defocus_um=-8.0, t=1.0)
-        ps = find_objects(im, px, sample)
-        if not ps:
-            log("  overview: nothing at 46 kx after centring"); return None
-        pick = ps[0]
-        centre_on(m, 46000, pick, defocus_um=-8.0, t=1.0, log=log)
-    return pick
+        near = [p for p in find_objects(im, px, sample) if p["r_px"] < 0.3 * 512]
+        if near:
+            centre_on(m, 46000, near[0], defocus_um=-8.0, t=1.0, log=log)
+            return dict(near[0], confirmed=True)
+        log("  overview: candidate %d: nothing near the centre at 46 kx" % j)
+    if first is not None:       # not confirmed at 46 kx (e.g. needles: the 46 kx detector misses them), but centred
+        m.specimen.stage.absolute_move(StagePosition(x=first[0], y=first[1])); set_mag(m, 46000)
+        log("  overview: falling back to the first candidate centred at %d x" % mag)
+        return dict(first[2], confirmed=False)
+    return None
 _last_px = {}
 
 def search_shot(m, mag=46000, defocus_um=-8.0, n=512, t=1.0):
