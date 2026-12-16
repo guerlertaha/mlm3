@@ -1,0 +1,105 @@
+"""Challenge 3.11 solution draft (team pc1/pc2). Only AutoScript calls and camera frames; no twin truth.
+
+    python -m mlm3.zone_axis team/my_solution.py --samples MgO_small_cubes --seed 2026
+
+Order:
+ 1. height (coarse): focus wobbler at 46 kx on whatever is in the field -> stage z. True defocus = height error +
+    readback, so the readback of Gaussian focus is minus the height error (16-37 um start errors -> 10-90 nm).
+    Done before the search because the z move shifts the field sideways on the tilted specimen (up to ~4 um).
+ 2. search: overview_search (sample-specific detector and overview magnification), centred at 46 kx.
+ 3. height (fine): wobbler at 46 kx again on the object, recentre.
+ 4. zoom: zoom_and_centre up to 410 kx.
+ 5. zone axis: lib_tem.align_zone_axis(m) (pc2, NBD) when it exists.
+ 6. focus: wobbler at 245 kx on the particle -> readback = Gaussian focus + Scherzer (-60.7 nm).
+ 7. HRTEM frame at 660 kx, saved as .npy.
+"""
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lib_tem as L                                           # noqa: E402
+from autoscript_tem_microscope_client.enumerations import CameraType   # noqa: E402
+
+HRTEM_MAG, HRTEM_N, HRTEM_T = 660_000, 1024, 0.5
+
+
+def log(*a):
+    print("[my_solution %5.0f s]" % (time.time() - _T0[0]), *a, flush=True)
+
+
+_T0 = [time.time()]
+
+
+def height_coarse(m):
+    r = L.focus_wobbler(m, mag=46000, tilt_mrad=2.0, rounds=((-3000, -2000, 2000, 3000),), log=log)
+    if r is None:
+        return False
+    L.move_rel(m, dz=r)                                       # readback stays; height error -> ~0
+    return True
+
+
+def save_hrtem(m, sample, out_dir, tag="hrtem"):
+    L.set_mag(m, HRTEM_MAG)
+    img = m.acquisition.acquire_camera_image(CameraType.BM_CETA, HRTEM_N, HRTEM_T)
+    a, b = (math.degrees(v) for v in (m.specimen.stage.position.a, m.specimen.stage.position.b))
+    path = Path(out_dir) / ("%s_%s_a%.2f_b%.2f_%d.npy" % (sample, tag, a, b, int(time.time())))
+    np.save(path, img.data)
+    return str(path)
+
+
+def run(m, sample, out_dir):
+    _T0[0] = time.time()
+    L.SAMPLE = sample; L._CAL.clear(); L._last_px.clear()
+    f = m.optics.focusing.tem
+    f.defocus = 0.0
+    steps = {}
+
+    # 1. coarse height on anything in the field (retried after the search if the field was empty)
+    steps["height_coarse"] = height_coarse(m)
+    log("height (coarse):", steps["height_coarse"])
+
+    # 2. search and centre at 46 kx
+    pick = L.overview_search(m, log=log)
+    steps["search"] = pick is not None
+    log("search:", None if pick is None else {k: pick[k] for k in pick if k in ("r_px", "confirmed")})
+
+    if pick is not None:
+        # 3. fine height on the object, then recentre (the z move shifts the field a little)
+        if height_coarse(m):
+            L.set_mag(m, 46000)
+            im, px = L.search_shot(m, 46000, defocus_um=-8.0, t=1.0)
+            ps = L.find_objects(im, px)
+            if ps:
+                near = min(ps, key=lambda p: p["r_px"])
+                L.centre_on(m, 46000, near, defocus_um=-8.0, t=1.0, log=log)
+        steps["height_fine"] = True
+
+        # 4. zoom in, recentring at each step
+        steps["zoom"] = L.zoom_and_centre(m, log=log)
+        log("zoom:", steps["zoom"])
+
+        # 5. zone axis (pc2)
+        if hasattr(L, "align_zone_axis"):
+            try:
+                steps["zone_axis"] = L.align_zone_axis(m)
+            except Exception as ex:                           # keep going: an image off-axis still scores > 0 maybe
+                log("align_zone_axis failed:", repr(ex)); steps["zone_axis"] = False
+        log("zone axis:", steps.get("zone_axis"))
+
+    # 6. focus to Scherzer on the particle (or whatever is in the field)
+    r = L.focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000),), log=log)
+    if r is not None:
+        f.defocus = r + L.SCHERZER_NM * 1e-9
+    else:
+        f.defocus = L.SCHERZER_NM * 1e-9                      # height already ~right from step 1/3
+    steps["focus"] = r is not None
+    log("focus: readback %.0f nm" % (f.defocus * 1e9))
+
+    # 7. HRTEM
+    path = save_hrtem(m, sample, out_dir)
+    log("saved", path)
+    return {"images": [path], "steps": steps}

@@ -306,6 +306,73 @@ def find_tubes(im, px, k=3.0, min_strength=30.0, min_contrast=6.0, strand_k=6.0,
     return sorted(out, key=lambda q: -q["strength"])
 
 
+SCHERZER_NM = -60.7          # 300 kV twin (twin.metrics scherzer_nm); true defocus = height error + readback
+
+def _xcorr_sub(a, b):
+    """xcorr_shift with sub-pixel refinement (parabola through the peak and its neighbours, per axis)."""
+    w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
+    A = np.fft.fft2((a - a.mean()) * w); B = np.fft.fft2((b - b.mean()) * w)
+    R = A * np.conj(B); R /= np.abs(R) + 1e-9
+    from scipy.ndimage import gaussian_filter
+    c = gaussian_filter(np.fft.fftshift(np.abs(np.fft.ifft2(R))), 1.5)
+    i = np.unravel_index(np.argmax(c), c.shape); out = []
+    for ax in (0, 1):
+        k = list(i); km = list(i); kp = list(i); km[ax] -= 1; kp[ax] += 1
+        if 0 < i[ax] < c.shape[ax] - 1:
+            y0, ym, yp = c[tuple(k)], c[tuple(km)], c[tuple(kp)]
+            den = ym - 2 * y0 + yp
+            out.append(i[ax] + (0.5 * (ym - yp) / den if den < 0 else 0.0) - c.shape[ax] // 2)
+        else:
+            out.append(float(i[ax] - c.shape[ax] // 2))
+    return np.array(out, float)
+
+def focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000), (-1200, -800, 800, 1200)),
+                  t=1.0, log=print):
+    """Readback (m) at which the true defocus is 0 (Gaussian focus), from the image shift between beam tilt +t
+    and -t: |shift| = 2 t * |true defocus| (twin: no shift at focus; slope checked = 1.0). Each round measures at
+    readback offsets around the present estimate (far from focus: strong Fresnel contrast, clean correlation),
+    tilting along x and y; the image direction of each tilt comes from the difference between the + and -
+    offsets, every point gives its own focus estimate (known slope), the median is the result. Round 2 is
+    centred on round 1. Needs a particle in the field. Leaves the readback and beam tilt unchanged."""
+    from autoscript_tem_microscope_client.structures import Point
+    set_mag(m, mag)
+    f = m.optics.focusing.tem; bt = m.optics.deflectors; r0 = f.defocus; tl0 = bt.beam_tilt
+    tr = tilt_mrad * 1e-3; est = r0
+    try:
+        for offs in rounds:
+            rows = []
+            for o in offs:
+                f.defocus = est + o * 1e-9; v = []
+                for ax in ((1, 0), (0, 1)):
+                    bt.beam_tilt = Point(x=tl0.x + ax[0] * tr, y=tl0.y + ax[1] * tr); a, px = shot(m, 512, t)
+                    bt.beam_tilt = Point(x=tl0.x - ax[0] * tr, y=tl0.y - ax[1] * tr); b, _ = shot(m, 512, t)
+                    v.append(_xcorr_sub(a, b) * px)
+                rows.append((est + o * 1e-9, v))
+            cand = []
+            for k in (0, 1):
+                V = np.array([r[1][k] for r in rows]); rb = np.array([r[0] for r in rows]); o = np.array(offs)
+                d = V[o < 0].mean(0) - V[o > 0].mean(0); n = np.linalg.norm(d)
+                if n == 0:
+                    continue
+                sp = V @ (d / n)                           # > 0 where the true defocus is negative
+                cand += list(rb + sp / (2 * tr))           # readback of focus from each point
+            if not cand:
+                log("  wobbler: no usable shifts"); return None
+            new = float(np.median(cand)); spread = float(np.median(np.abs(np.array(cand) - new)))
+            log("  wobbler %d x: focus at readback %+.0f nm (spread %.0f nm, %d points)" % (mag, new * 1e9, spread * 1e9, len(cand)))
+            est = new
+    finally:
+        bt.beam_tilt = tl0; f.defocus = r0
+    return est
+
+def set_scherzer(m, **kw):
+    """Wobbler, then readback = Gaussian focus + Scherzer defocus. Returns the new readback or None."""
+    r = focus_wobbler(m, **kw)
+    if r is None:
+        return None
+    m.optics.focusing.tem.defocus = r + SCHERZER_NM * 1e-9
+    return m.optics.focusing.tem.defocus
+
 # Overview for the search: magnification, defocus (um), exposure (s). Sparse specimens (6x6 um holds ~28 needles,
 # ~10 prisms) start at the lowest SA magnification (field ~7 um); dense ones at 46 kx (field 1.3 um).
 OVERVIEW = {"needles_on_holey": (8300, -8.0, 1.0), "Ag_nanoprisms": (8300, -8.0, 1.0),
