@@ -173,3 +173,39 @@ def centre_on(m, mag, pick, defocus_um=-8.0, n=512, t=1.0, tol_px=4, max_iter=5,
         tgt = np.array([ps[0]["y"], ps[0]["x"]])
         log("  centre %d x it %d: offset %.1f px" % (mag, it, np.hypot(*(tgt - c0))))
     return bool(np.hypot(*(tgt - c0)) < tol_px)
+
+def calibrate_checked(m, mag, defocus_um, t=1.0, tries=2, log=print):
+    """calibrate(), accepted only if the stage step per pixel is 0.5-2x the pixel size and not skewed."""
+    for k in range(tries):
+        M = calibrate(m, mag, defocus_um=defocus_um, t=t)
+        set_mag(m, mag); _, px = shot(m, 64, 0.01)
+        sv = np.linalg.svd(M, compute_uv=False) / px
+        if 0.5 < sv.min() and sv.max() < 2.0 and sv.max() / sv.min() < 1.4:
+            return M
+        log("  calibration at %d x rejected (scale %.2f-%.2f px)" % (mag, sv.min(), sv.max()))
+        defocus_um *= 1.6
+    _CAL.pop(round(mag), None)
+    return None
+
+ZOOM = ((46000, -8.0, 2.0), (120000, -3.0, 1.0), (245000, -2.0, 2.0), (410000, -1.0, 2.0))
+
+def zoom_and_centre(m, zoom=ZOOM, log=print):
+    """Recentre at each magnification step: the picture jumps between magnifications (projector/image shift),
+    so the particle centred at 46 kx can sit ~100 nm off at 120 kx. Each step: defocused frame, blob nearest
+    the centre, checked calibration, closed-loop centring."""
+    for mag, dfu, t in zoom:
+        im, px = search_shot(m, mag, defocus_um=dfu, t=t)
+        ps = find_particles(im, px, size_nm=(6, 40), min_sep_nm=0)
+        if not ps:
+            log("  zoom %d x: no blob" % mag); return False
+        if round(mag) not in _CAL:
+            # centre roughly with the lower magnification's matrix scaled? Calibrate here, the blob stays in the field
+            if calibrate_checked(m, mag, dfu, t=t, log=log) is None:
+                log("  zoom %d x: no calibration" % mag); return False
+            im, px = search_shot(m, mag, defocus_um=dfu, t=t)
+            ps = find_particles(im, px, size_nm=(6, 40), min_sep_nm=0)
+            if not ps:
+                log("  zoom %d x: blob lost after calibration" % mag); return False
+        ok = centre_on(m, mag, ps[0], defocus_um=dfu, t=t, log=log)
+        log("  zoom %d x: centred %s" % (mag, ok))
+    return True
