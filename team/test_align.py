@@ -41,7 +41,7 @@ for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
         print("seed %d: cube %.1f nm, at (0,0): %.1f mrad %s" % (seed, q["size_nm"]["a"], *mis()))
         L.nbd_beam_setup(m, log=lambda *a: None); L.nbd_beam_widen(m)
         t1 = time.time()
-        r = L.align_zone_axis(m, recentre=own_centre if OWN else truth_centre)
+        r = L.align_loop(m, recentre=own_centre if OWN else truth_centre)
         mz = mis()
         fr = json.loads(cfg.get_value("twin.camlog"))["frames"]
         print("seed %d RESULT: true misorientation %.1f mrad %s (estimate %.1f), %d patterns, align %.0f s, total %.0f s; camera over %d damage %d" % (
