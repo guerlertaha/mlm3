@@ -9,7 +9,8 @@ Order:
  2. search: overview_search (sample-specific detector and overview magnification), centred at 46 kx.
  3. height (fine): wobbler at 46 kx again on the object, recentre.
  4. zoom: zoom_and_centre up to 410 kx.
- 5. zone axis: lib_tem.align_zone_axis(m) (pc2, NBD) when it exists.
+ 0. alpha = beta = 0 at the start.
+ 5. zone axis (MgO samples): L.align_zone_axis(m, sample=...) (pc2, self-contained, ends in imaging mode).
  6. focus: wobbler at 245 kx on the particle -> readback = Gaussian focus + Scherzer (-60.7 nm).
  7. HRTEM frame at 660 kx, saved as .npy.
 """
@@ -42,6 +43,22 @@ def height_coarse(m):
     return True
 
 
+ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey"}       # align_zone_axis fits rock-salt [001] (pc2)
+
+
+def centre_nearest(m, mag, dfu=-8.0, t=1.0):
+    im, px = L.search_shot(m, mag, defocus_um=dfu, t=t)
+    ps = L.find_objects(im, px)
+    if ps:
+        return L.centre_on(m, mag, min(ps, key=lambda p: p["r_px"]), defocus_um=dfu, t=t, log=log)
+    return False
+
+
+def zone_axis(m, sample):
+    """pc2's self-contained step (245 kx centring + reference, NBD beam set-up, closed loop, back to imaging)."""
+    return L.align_zone_axis(m, log=log, sample=sample)
+
+
 def save_hrtem(m, sample, out_dir, tag="hrtem"):
     L.set_mag(m, HRTEM_MAG)
     img = m.acquisition.acquire_camera_image(CameraType.BM_CETA, HRTEM_N, HRTEM_T)
@@ -57,6 +74,9 @@ def run(m, sample, out_dir):
     f = m.optics.focusing.tem
     f.defocus = 0.0
     steps = {}
+
+    # 0. alpha = beta = 0 first (NBD's start Jacobian; search and height are simpler untilted)
+    L.tilt_abs(m, 0.0, 0.0)
 
     # 1. coarse height on anything in the field (retried after the search if the field was empty)
     steps["height_coarse"] = height_coarse(m)
@@ -82,12 +102,16 @@ def run(m, sample, out_dir):
         steps["zoom"] = L.zoom_and_centre(m, log=log)
         log("zoom:", steps["zoom"])
 
-        # 5. zone axis (pc2)
-        if hasattr(L, "align_zone_axis"):
+        # 5. zone axis (pc2): as in test_align.py --own (beam set-up, wide beam, closed loop with own recentring)
+        if sample in ZONE_SAMPLES:
             try:
-                steps["zone_axis"] = L.align_zone_axis(m)
-            except Exception as ex:                           # keep going: an image off-axis still scores > 0 maybe
-                log("align_zone_axis failed:", repr(ex)); steps["zone_axis"] = False
+                steps["zone_axis"] = zone_axis(m, sample)
+            except Exception as ex:                           # keep going: centred and focused still counts
+                log("zone axis failed:", repr(ex)); steps["zone_axis"] = None
+                try:
+                    L.imaging_beam(m)
+                except Exception:
+                    pass
         log("zone axis:", steps.get("zone_axis"))
 
     # 6. focus to Scherzer on the particle (or whatever is in the field)
