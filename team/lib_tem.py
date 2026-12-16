@@ -327,7 +327,7 @@ def _xcorr_sub(a, b):
     return np.array(out, float)
 
 def focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000), (-1200, -800, 800, 1200)),
-                  t=1.0, log=print):
+                  t=1.0, max_spread_nm=150.0, log=print):
     """Readback (m) at which the true defocus is 0 (Gaussian focus), from the image shift between beam tilt +t
     and -t: |shift| = 2 t * |true defocus| (twin: no shift at focus; slope checked = 1.0). Each round measures at
     readback offsets around the present estimate (far from focus: strong Fresnel contrast, clean correlation),
@@ -360,6 +360,8 @@ def focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 200
                 log("  wobbler: no usable shifts"); return None
             new = float(np.median(cand)); spread = float(np.median(np.abs(np.array(cand) - new)))
             log("  wobbler %d x: focus at readback %+.0f nm (spread %.0f nm, %d points)" % (mag, new * 1e9, spread * 1e9, len(cand)))
+            if spread * 1e9 > max_spread_nm:          # shifts disagree: no structure in the field / object lost
+                log("  wobbler: spread > %.0f nm, rejected" % max_spread_nm); return None
             est = new
     finally:
         bt.beam_tilt = tl0; f.defocus = r0

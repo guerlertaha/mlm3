@@ -115,7 +115,13 @@ def run(m, sample, out_dir):
         log("zone axis:", steps.get("zone_axis"))
 
     # 6. focus to Scherzer on the particle (or whatever is in the field)
-    r = L.focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000),), log=log)
+    r = None
+    for attempt in range(2):
+        if pick is not None:
+            centre_nearest(m, 245000, dfu=-2.0)          # the object back in the 245 kx field (after NBD / zoom)
+        r = L.focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000),), log=log)
+        if r is not None:
+            break
     if r is not None:
         f.defocus = r + L.SCHERZER_NM * 1e-9
     else:
