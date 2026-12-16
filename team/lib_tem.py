@@ -176,6 +176,95 @@ def find_particles2(im, px, size_nm=None, sample=None, min_sep_nm=45.0, border=0
         a["r_px"] = math.hypot(a["x"] - c0, a["y"] - c0)
     return sorted(out, key=lambda a: a["r_px"])
 
+LINES = {"needles_on_holey": dict(width_nm=(30, 110), length_nm=(80, 400), k=4.0),
+         "nanotubes_on_lacey": dict(width_nm=(3, 15), length_nm=(150, 1500), k=6.0)}   # nanotubes: not working yet
+
+def find_lines(im, px, width_nm=(30, 110), length_nm=(80, 400), k=5.0, border=0.08):
+    """Straight finite segments (needles): Hessian ridge response (one large eigenvalue, the other < 0.4 of it) at
+    scales matched to the width, threshold k (median/MAD), connected components kept if length_nm fits and they
+    are elongated (> 3) and compact. Lacey/holey carbon edges are long and curved: rejected by length and fill.
+    Needles at 8.3 kx, 1 s, -8 um (det_offline): strongest detection is a needle in 3/3 frames, top-3 in 8/9.
+    Output like find_particles2 (x, y, strength, isolated, r_px; sorted by r_px) plus length_nm, angle_deg."""
+    from scipy import ndimage as ndi
+    from skimage.measure import label, regionprops
+    im = np.asarray(im, float)
+    g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
+    n = g.shape[0]; c0 = (n - 1) / 2
+    w_px = [w * 1e-9 / px for w in width_nm]
+    resp = np.zeros_like(g)
+    for s in np.geomspace(max(0.7, w_px[0] / 2.5), max(0.8, w_px[1] / 2.5), 4):
+        hxx = ndi.gaussian_filter(g, s, order=(0, 2)); hyy = ndi.gaussian_filter(g, s, order=(2, 0))
+        hxy = ndi.gaussian_filter(g, s, order=(1, 1))
+        tr = hxx + hyy; disc = np.sqrt(((hxx - hyy) / 2) ** 2 + hxy ** 2)
+        l1, l2 = tr / 2 + disc, tr / 2 - disc
+        big = np.maximum(np.abs(l1), np.abs(l2)); small = np.minimum(np.abs(l1), np.abs(l2))
+        med = np.median(big); mad = np.median(np.abs(big - med)) / 0.6745 + 1e-12
+        resp = np.maximum(resp, np.where(small < 0.4 * big, (big - med) / mad, 0.0))
+    out = []
+    for p in regionprops(label(resp > k), intensity_image=resp):
+        L_nm = p.major_axis_length * px * 1e9
+        minor = max(p.minor_axis_length, 1.0)
+        if not (length_nm[0] <= L_nm <= length_nm[1]) or p.major_axis_length / minor < 3.0 \
+                or p.area / (p.major_axis_length * minor) < 0.4:
+            continue
+        cy, cx = p.centroid; co = p.coords
+        y, x = co[int(np.argmin((co[:, 0] - cy) ** 2 + (co[:, 1] - cx) ** 2))]   # on the segment
+        if min(x, y) < border * n or max(x, y) > (1 - border) * n:
+            continue
+        out.append(dict(x=float(x), y=float(y), strength=float(p.intensity_mean), length_nm=float(L_nm),
+                        angle_deg=float(np.degrees(p.orientation)), d_nm=float(L_nm), isolated=True,
+                        r_px=math.hypot(x - c0, y - c0)))
+    return sorted(out, key=lambda a: a["r_px"])
+
+def find_objects(im, px, sample=None):
+    """The detector for this specimen: segments for needles (and nanotubes), blobs otherwise. Ag prisms at low
+    magnification (px > 5 nm) need a higher threshold (k 16: 3 TP / 0 FP at 8.3 kx)."""
+    sample = SAMPLE if sample is None else sample
+    if sample in LINES:
+        return find_lines(im, px, **LINES[sample])
+    return find_particles2(im, px, sample=sample, k=16.0 if (sample == "Ag_nanoprisms" and px > 5e-9) else 12.0)
+
+# Overview for the search: magnification, defocus (um), exposure (s). Sparse specimens (6x6 um holds ~28 needles,
+# ~10 prisms) start at the lowest SA magnification (field ~7 um); dense ones at 46 kx (field 1.3 um).
+OVERVIEW = {"needles_on_holey": (8300, -8.0, 1.0), "Ag_nanoprisms": (8300, -8.0, 1.0),
+            "nanotubes_on_lacey": (21500, -8.0, 1.0)}
+OVERVIEW_DEFAULT = (46000, -8.0, 1.0)
+
+def overview_search(m, sample=None, max_tiles=9, log=print):
+    """Find an object and centre it at the overview magnification; then, for sparse specimens, again at 46 kx.
+    No object in the frame: step the stage by 0.8 field along a square spiral (up to max_tiles frames).
+    Returns the picked detection at the last magnification, or None."""
+    sample = SAMPLE if sample is None else sample
+    mag, dfu, t = OVERVIEW.get(sample, OVERVIEW_DEFAULT)
+    spiral = [(0, 0), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+    pick = None
+    for i, (sx, sy) in enumerate(spiral[:max_tiles]):
+        if i:
+            px_m = _last_px.get(round(mag), 14e-9)
+            step = 0.8 * 512 * px_m
+            prev = spiral[i - 1]
+            move_rel(m, dx=(sx - prev[0]) * step, dy=(sy - prev[1]) * step)
+        im, px = search_shot(m, mag, defocus_um=dfu, t=t); _last_px[round(mag)] = px
+        ps = find_objects(im, px, sample)
+        if ps:
+            pick = pick_particle(ps) if mag >= 46000 else max(ps, key=lambda p: p["strength"])
+            log("  overview %d x tile %d: %d objects, pick at %.0f px from centre" % (mag, i, len(ps), pick["r_px"]))
+            break
+        log("  overview %d x tile %d: nothing" % (mag, i))
+    if pick is None:
+        return None
+    if not centre_on(m, mag, pick, defocus_um=dfu, t=t, log=log):
+        log("  overview: centring at %d x failed" % mag)
+    if mag < 46000:                                    # hand over to 46 kx: the object nearest the centre
+        im, px = search_shot(m, 46000, defocus_um=-8.0, t=1.0)
+        ps = find_objects(im, px, sample)
+        if not ps:
+            log("  overview: nothing at 46 kx after centring"); return None
+        pick = ps[0]
+        centre_on(m, 46000, pick, defocus_um=-8.0, t=1.0, log=log)
+    return pick
+_last_px = {}
+
 def search_shot(m, mag=46000, defocus_um=-8.0, n=512, t=1.0):
     """Frame for particle search with the objective deliberately defocused (strong Fresnel contrast)."""
     set_mag(m, mag)
@@ -219,7 +308,7 @@ def centre_on(m, mag, pick, defocus_um=-8.0, n=512, t=1.0, tol_px=4, max_iter=5,
         d = -(M @ v)
         move_rel(m, dx=float(d[0]), dy=float(d[1]))
         im, px = search_shot(m, mag, defocus_um, n, t)
-        ps = find_particles2(im, px, sample=SAMPLE)
+        ps = find_objects(im, px)
         if not ps:
             log("  centre: particle lost"); return False
         tgt = np.array([ps[0]["y"], ps[0]["x"]])
@@ -247,7 +336,7 @@ def zoom_and_centre(m, zoom=ZOOM, log=print):
     the centre, checked calibration, closed-loop centring."""
     for mag, dfu, t in zoom:
         im, px = search_shot(m, mag, defocus_um=dfu, t=t)
-        ps = find_particles2(im, px, sample=SAMPLE, min_sep_nm=0)
+        ps = find_objects(im, px)
         if not ps:
             log("  zoom %d x: no blob" % mag); return False
         if round(mag) not in _CAL:
@@ -255,7 +344,7 @@ def zoom_and_centre(m, zoom=ZOOM, log=print):
             if calibrate_checked(m, mag, dfu, t=t, log=log) is None:
                 log("  zoom %d x: no calibration" % mag); return False
             im, px = search_shot(m, mag, defocus_um=dfu, t=t)
-            ps = find_particles2(im, px, sample=SAMPLE, min_sep_nm=0)
+            ps = find_objects(im, px)
             if not ps:
                 log("  zoom %d x: blob lost after calibration" % mag); return False
         ok = centre_on(m, mag, ps[0], defocus_um=dfu, t=t, log=log)
