@@ -1446,6 +1446,14 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         raise
     finally:
         m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+        try:                                               # dev log only: the patterns of this run for offline analysis
+            import os
+            dd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"); os.makedirs(dd, exist_ok=True)
+            np.savez_compressed(os.path.join(dd, "genlast_%s_%d.npz" % (SAMPLE, int(time.time()))),
+                                pats=np.array([g[0] for g in GEN_LAST]), ab=np.array([(g[1], g[2]) for g in GEN_LAST]),
+                                pxi=np.array([g[3] for g in GEN_LAST], float))
+        except Exception:
+            pass
     return dict(alpha=ab[0], beta=ab[1], uvw=list(zone) if zone else None, err_mrad=err, n=n[0], score=r["score"], mat=r["mat"])
 
 
