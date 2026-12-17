@@ -49,6 +49,7 @@ ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0
                   "Ag_nanoprisms": ((46000, -8.0, 2.0), (120000, -6.0, 2.0), (245000, -4.0, 2.0), (410000, -2.0, 2.0))}   # thin prisms
 
 
+ZOOM_RETRY = False    # off: lacey 2027 run 9 had zoom False but found (0.14); the retry would leave that cube (koord)
 ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey", "MgO_Au_ZnO_powder"}       # align_zone_axis fits rock-salt [001] (pc2)
 GENERAL_SAMPLES = {"Au_on_holey_carbon", "FeOx_core_shell", "Ag_nanoprisms"}   # align_general (pc2, nbd_orient)
 
@@ -160,7 +161,7 @@ def _approach(m, sample, steps):
         else:
             steps["zoom"] = L.zoom_and_centre(m, zoom=ZOOM_BY_SAMPLE.get(sample, L.ZOOM), log=log)
         log("zoom:", steps["zoom"])
-        if not steps["zoom"] and sample in ZONE_SAMPLES:
+        if ZOOM_RETRY and not steps["zoom"] and sample in ZONE_SAMPLES:
             # lacey 2027 (runs 7, 9): the tracking loses the cube among strand edges now and then; one more try from
             # a fresh 46 kx search costs ~1-2 min (time factor ~0.95) against a sure miss
             log("zoom failed: searching again one 46 kx field to the side")
