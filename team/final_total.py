@@ -24,7 +24,9 @@ def main(argv):
         sys.exit("no log files given / found (default team/results/final_*.log)")
     rows = {}
     for p in paths:
-        for n, line in enumerate(Path(p).read_text(errors="replace").splitlines(), 1):
+        b = Path(p).read_bytes()                     # PowerShell 5.1 writes UTF-16 LE (koord, 0740)
+        txt = b.decode("utf-16") if b[:2] in (b"\xff\xfe", b"\xfe\xff") else b.decode("utf-8-sig", errors="replace")
+        for n, line in enumerate(txt.splitlines(), 1):
             line = line.strip()
             if not line.startswith("{"):
                 continue
