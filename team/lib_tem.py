@@ -719,7 +719,7 @@ def condenser_stig(m, J, log=print, delta=0.1, rounds=6):
     s0 = st.condenser_stigmator; e0 = e_at()
     if e0 is None:
         return False
-    if np.hypot(*e0) >= 0.02:
+    if np.hypot(*e0) >= 0.06:                              # stop threshold 0.06 (Taha, 2026-12-17_0405)
         cols = []
         for dx, dy in ((delta, 0.0), (0.0, delta)):
             st.condenser_stigmator = Point(s0.x + dx, s0.y + dy); _cut_exposure(); e1 = e_at()
@@ -757,7 +757,7 @@ def condenser_stig(m, J, log=print, delta=0.1, rounds=6):
                     good += 1
                     if good >= 2:
                         g = min(1.0, 2 * g); good = 0
-            if float(np.hypot(*e_cur)) < 0.02:
+            if float(np.hypot(*e_cur)) < 0.06:
                 break
     e = e_at()
     if e is not None and np.hypot(*e) > 0.1:
