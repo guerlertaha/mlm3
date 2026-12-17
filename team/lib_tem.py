@@ -1300,11 +1300,13 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         pat, pxi = nbd_pattern(m, log=log); n[0] += 1; pxi_[0] = pxi
         GEN_LAST.append((pat, a, b, pxi))
         P = O.prepare(pat)
-        if len(P["spots"]) < min_spots:
+        if len(P["spots"]) < min_spots and not take.search_failed:
             log("  general: %d spots at (%.2f, %.2f): spot search" % (len(P["spots"]), a, b))
             r = nbd_search_spots(m, min_spots=min_spots, log=log)
             if r is not None:
                 P = r[0]
+            else:
+                take.search_failed = True                  # no crystal near: do not search again (time)
         m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
         if len(P["spots"]) >= min_spots:
             obs.append((P, a, b))
@@ -1321,12 +1323,17 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             fit.off = best["off"]
         fit.mat = best["mat"]
         return best
-    fit.off = None; fit.mat = None; GEN_LAST.clear()
+    fit.off = None; fit.mat = None; GEN_LAST.clear(); take.search_failed = False
+    bs_start = NBD.get("bs")
     p = m.specimen.stage.position; a0, b0 = math.degrees(p.a), math.degrees(p.b)
     try:
         take(a0, b0); take(a0 + d_test, b0); take(a0, b0 + d_test)
         if len(obs) < 2:
-            log("  general: fewer than 2 patterns with a crystal, stop"); return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
+            log("  general: fewer than 2 patterns with a crystal, stop")
+            tilt_abs(m, a0, b0)
+            if recentre is not None:
+                recentre()
+            return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
         r = fit(); M = O.material(r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
         if r["score"] < 0.8:
             log("  general: joint score %.2f < 0.8 (no reliable crystal fit), stop at the start tilt" % r["score"])
@@ -1367,9 +1374,42 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             if recentre is not None:
                 recentre()
             zone = None; err = None
+        elif bs_start is not None and NBD.get("bs") is not None and NBD.get("J") is not None:
+            centre_by_beam_shift(m, bs_start, log=log)
+    except Exception:
+        try:                                               # keep "found": back to the start tilt, recentre
+            m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+            tilt_abs(m, a0, b0)
+            if recentre is not None:
+                recentre()
+        except Exception:
+            pass
+        raise
     finally:
         m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
     return dict(alpha=ab[0], beta=ab[1], uvw=list(zone) if zone else None, err_mrad=err, n=n[0], score=r["score"], mat=r["mat"])
+
+
+def centre_by_beam_shift(m, bs_start, mag=245000, log=print):
+    """The spot search found the particle under the NBD beam at NBD['bs']; the beam at bs_start sits at the image
+    centre. Move the stage by the corresponding picture offset (NBD J: beam shift -> 512 px frame at mag) so that
+    the particle comes to the centre (more precise than detection on defocused frames), and reset the beam shift."""
+    db = np.array([NBD["bs"].x - bs_start.x, NBD["bs"].y - bs_start.y])
+    if np.hypot(*db) < 1e-12:
+        return
+    dpx = np.asarray(NBD["J"], float) @ db                 # rows, cols where the particle is
+    M = _CAL.get(round(mag))
+    if M is None:
+        M = scaled_matrix(mag, NBD.get("px") or _PX.get(round(mag)))
+    if M is None:
+        return
+    px = NBD.get("px") or _PX.get(round(mag)) or 0.0
+    if np.hypot(*dpx) * px > 60e-9:                        # implausible (> 60 nm): leave it
+        log("  centre by beam shift: %.0f nm, skipped" % (np.hypot(*dpx) * px * 1e9)); return
+    d = np.asarray(M, float) @ (-dpx)
+    move_rel_bl(m, dx=float(d[0]), dy=float(d[1]))
+    NBD["bs"] = bs_start
+    log("  centre by beam shift: particle at %s px (%.1f nm) -> stage move %s nm" % (np.round(dpx, 1), np.hypot(*dpx) * px * 1e9, np.round(d * 1e9, 1)))
 
 
 def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
