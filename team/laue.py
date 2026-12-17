@@ -151,3 +151,53 @@ def laue_tilt2(p, mpp, span=120.0, step=1.0, widths=(0.02, 0.04, 0.08, 0.16), lo
             if r[k] > best[0]:
                 best = (float(r[k]), PH[k] * 1e3, w)
     return dict(c=best[1], corr=best[0], width=best[2], T=T, O=O, B=B, n_nodes=len(G), n_spots=len(pts))
+
+
+def radial_flatten(p, T):
+    """Subtract the azimuthal median at each radius around T (removes amorphous rings and the diffuse halo)."""
+    yy, xx = np.indices(p.shape); r = np.hypot(yy - T[0], xx - T[1]).astype(int)
+    pf = p.astype(float).ravel(); rf = r.ravel()
+    order = np.argsort(rf, kind="stable"); rs = rf[order]; vs = pf[order]
+    edges = np.r_[0, np.nonzero(np.diff(rs))[0] + 1, len(rs)]
+    med = np.zeros(rs.max() + 1)
+    for a, b in zip(edges[:-1], edges[1:]):
+        med[rs[a]] = np.median(vs[a:b])
+    return p - med[r]
+
+
+def clean_spots(p, mpp, rel=0.1, k=8.0):
+    T = central_beam(p)
+    q = radial_flatten(p, T)
+    pts, I = find_spots(q, T, mpp, k=k)
+    if len(I):
+        keep = I > rel * I.max(); pts, I = pts[keep], I[keep]
+    return T, pts, I
+
+
+def friedel_origin(pts, T, mpp, tol_mrad=1.5, max_off_mrad=6.0):
+    """Origin = mean midpoint of spot pairs (g, -g) whose midpoint lies within max_off_mrad of T and which agree
+    within tol_mrad. Falls back to T."""
+    mids = []
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            mmid = (pts[i] + pts[j]) / 2
+            if np.hypot(*(mmid - T)) * mpp < max_off_mrad and np.hypot(*(pts[i] - pts[j])) * mpp > 4:
+                mids.append(mmid)
+    if not mids:
+        return T, 0
+    mids = np.array(mids); med = np.median(mids, 0)
+    ok = np.hypot(*(mids - med).T) * mpp < tol_mrad
+    return (mids[ok].mean(0) if ok.any() else med), int(ok.sum())
+
+
+def laue_tilt3(p, mpp):
+    """Ring-free spots, Friedel origin, circle through the origin (|p|^2 = 2 p.c). Returns dict(c (mrad, rows/cols),
+    tau (origin - beam, mrad), n, flat, pairs) or None."""
+    T, pts, I = clean_spots(p, mpp)
+    if len(pts) < 2:
+        return None
+    O, npair = friedel_origin(pts, T, mpp)
+    P = (pts - O) * mpp
+    c, res, _ = laue_fit(P, np.sqrt(np.clip(I, 1e-9, None)), n_iter=5)
+    M = (P * I[:, None]).T @ P; w = np.linalg.eigvalsh(M)
+    return dict(c=c, tau=(O - T) * mpp, n=len(pts), res=res, flat=float(w[0] / (w[1] + 1e-12)), pairs=npair)
