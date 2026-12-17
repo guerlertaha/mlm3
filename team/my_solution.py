@@ -195,7 +195,9 @@ def _focus(m, sample, steps, pick):
         zr = steps.get("zone_axis") if isinstance(steps.get("zone_axis"), dict) else {}
         # zone step converged: the particle is centred already (general: by the spot-search beam shift, pc2; MgO
         # loop below 10 mrad: by the nbd_search beam shift / reference recentring) -> no detection jump (run 11)
-        za_ok = zr.get("err_mrad") is not None and (sample in GENERAL_SAMPLES or zr["err_mrad"] < 10.0)
+        # general: align_general always ends centred (beam shift, or recentre at the start tilt) -> never re-detect
+        # (Ag 2032 truth diag: centre_nearest after a start-tilt return moved the prism 18 -> 79 nm off)
+        za_ok = (sample in GENERAL_SAMPLES and bool(zr)) or (zr.get("err_mrad") is not None and zr["err_mrad"] < 10.0)
         if pick is not None and not za_ok:                # general zone step centred by beam shift already (pc2)
             centre_nearest(m, 245000, dfu=-2.0)          # the object back in the 245 kx field (after NBD / zoom)
         r = L.focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000),), log=log)

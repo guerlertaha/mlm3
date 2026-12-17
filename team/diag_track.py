@@ -25,5 +25,5 @@ def tlog(*a):
 L = ms.L; L.log = tlog if hasattr(L, "log") else None
 ms.log = tlog
 truth0 = za.prepare(m, S, seed); t0 = time.time()
-res = ms.run(m, S, "/tmp/diag_out")
+os.makedirs("/tmp/diag_out", exist_ok=True); res = ms.run(m, S, "/tmp/diag_out")
 print(json.dumps(za.score_sample(m, S, res, time.time() - t0), default=str))
