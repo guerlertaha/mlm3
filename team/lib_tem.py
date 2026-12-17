@@ -1525,7 +1525,17 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
         r = align_general(m, GENERAL_MATS[sample], recentre=rc, log=log, min_score=GENERAL_MIN_SCORE.get(sample, 0.8), zone_mat=ZONE_MAT.get(sample),
                               family=ZONE_FAMILY.get(sample), max_tilt=GENERAL_MAX_TILT.get(sample))
     else:
+        bs0 = NBD.get("bs")
         r = align_loop(m, recentre=rc, log=log, cryst=ZONE_CRYSTAL.get(sample, sample), estimator=estimator)
+        # nbd_search found the cube under a shifted beam (rings 12/24 nm): the recentring keeps the reference frame,
+        # so the cube sits that far off the image centre. small 2028 (run 11): 0.57 mrad but found lost (0.36) when
+        # the focus step's 245 kx detection centring jumped. Same fix as the general step (pc2 28eec01).
+        if r.get("err_mrad") is not None and r["err_mrad"] < 10.0 and bs0 is not None \
+                and NBD.get("bs") is not None and NBD.get("J") is not None:
+            try:
+                centre_by_beam_shift(m, bs0, log=log); r["centred_by_bs"] = True
+            except Exception as ex:
+                log("  centre by beam shift failed: %r" % (ex,))
     r["seconds"] = time.time() - t0
     log("  zone axis: %s" % r)
     return r

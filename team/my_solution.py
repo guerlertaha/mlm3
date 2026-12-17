@@ -192,7 +192,10 @@ def _focus(m, sample, steps, pick):
     # 6. focus to Scherzer on the particle (or whatever is in the field)
     r = None
     for attempt in range(2):
-        za_ok = sample in GENERAL_SAMPLES and isinstance(steps.get("zone_axis"), dict) and steps["zone_axis"].get("err_mrad") is not None
+        zr = steps.get("zone_axis") if isinstance(steps.get("zone_axis"), dict) else {}
+        # zone step converged: the particle is centred already (general: by the spot-search beam shift, pc2; MgO
+        # loop below 10 mrad: by the nbd_search beam shift / reference recentring) -> no detection jump (run 11)
+        za_ok = zr.get("err_mrad") is not None and (sample in GENERAL_SAMPLES or zr["err_mrad"] < 10.0)
         if pick is not None and not za_ok:                # general zone step centred by beam shift already (pc2)
             centre_nearest(m, 245000, dfu=-2.0)          # the object back in the 245 kx field (after NBD / zoom)
         r = L.focus_wobbler(m, mag=245000, tilt_mrad=5.0, rounds=((-2000, -1200, 1200, 2000),), log=log)

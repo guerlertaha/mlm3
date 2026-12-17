@@ -1,0 +1,69 @@
+[my_solution    56 s]   wobbler 46000 x: focus at readback -18039 nm (spread 22 nm, 8 points)
+[my_solution    56 s] height (coarse): True
+[my_solution    62 s]   overview 46000 x tile 0: 14 objects, pick at 198 px from centre
+[my_solution    76 s]   centre 46000 x it 0: offset 79.4 px (gain 1.00)
+[my_solution    81 s]   centre 46000 x it 1: offset 17.7 px (gain 1.00)
+[my_solution    85 s]   centre 46000 x it 2: offset 6.5 px (gain 1.00)
+[my_solution    88 s]   centre 46000 x it 3: offset 2.1 px (gain 1.00)
+[my_solution    88 s] search: {'r_px': 197.895174271633}
+[my_solution   150 s]   wobbler 46000 x: focus at readback +86 nm (spread 1173 nm, 8 points)
+[my_solution   150 s]   wobbler: spread > 150 nm, rejected
+[my_solution   157 s]   centre 46000 x it 0: offset 1.6 px (gain 1.00)
+[my_solution   157 s]   zoom 46000 x: centred True
+[my_solution   168 s]   centre 120000 x it 0: offset 3.8 px (gain 1.00)
+[my_solution   168 s]   zoom 120000 x: centred True
+[my_solution   168 s] zoom: True
+[my_solution   203 s]   centre 245000 x it 0: offset 2.9 px (gain 1.00)
+[my_solution   243 s]   nbd beam 8300 x I 0.5600: r 2102 nm, off 0.0 px, current 5.31e+08 e/s
+[my_solution   290 s]   condenser stig round 0: |e| 0.904 -> 0.922, step (+0.336, -0.726), g 1.000
+[my_solution   295 s]   condenser stig round 1: |e| 0.904 -> 0.324, step (+0.130, -0.258), g 0.500
+[my_solution   300 s]   condenser stig round 2: |e| 0.324 -> 0.049, step (+0.048, -0.075), g 0.500
+[my_solution   305 s]   condenser stig: |e| 0.050
+[my_solution   331 s]   nbd beam 21500 x I 0.5000: r 560 nm, off 0.2 px, current 5.25e+08 e/s
+[my_solution   355 s]   nbd beam 46000 x I 0.4849: r 165 nm, off 0.1 px, current 5.22e+08 e/s
+[my_solution   377 s]   nbd beam 120000 x I 0.4814: r 73 nm, off 0.0 px, current 5.22e+08 e/s
+[my_solution   394 s]   nbd beam 245000 x I 0.4799: r 30 nm, off 0.1 px, current 5.25e+08 e/s
+[my_solution   399 s]   nbd beam: I 0.4793, r 12.9 nm, centred to 0.0 px at 245000 x
+[my_solution   401 s]   nbd dose: 2.48e+04 e/px/s at 590 mm -> CL 460 mm, 4.08e+04 e/px/s
+[my_solution   405 s]   zone 1: alpha -0.04 beta -0.03: tilt off the zone 50.3 mrad (y [-14.5  48.1], tau [ 2.5 -4.6], res 0.150, psi 34.0 deg)
+[my_solution   405 s]   zone: poor fit (1 in a row)
+[my_solution   419 s]     search r 12 nm #0: res 0.020, psi 22.5 deg, |y| 39.4
+[my_solution   423 s]     search r 12 nm #1: res 0.018, psi 22.0 deg, |y| 72.2
+[my_solution   425 s]     search r 12 nm #2: res 0.165, psi 25.0 deg, |y| 46.1
+[my_solution   428 s]     search r 12 nm #3: res 0.101, psi 48.5 deg, |y| 23.5
+[my_solution   431 s]     search r 12 nm #4: res 0.156, psi 22.0 deg, |y| 22.7
+[my_solution   434 s]     search r 12 nm #5: res 0.112, psi 62.0 deg, |y| 15.8
+[my_solution   434 s]   nbd search: res 0.018 at beam shift Point(x=1.2921667e-06, y=-6.1743524e-07)
+[my_solution   441 s]   zone 2: alpha -0.04 beta -0.03: tilt off the zone 85.9 mrad (y [ -4.2 -85.8], tau [-3.3  0.3], res 0.025, psi 22.0 deg)
+[my_solution   460 s]   zone 3: alpha 2.95 beta -0.18: tilt off the zone 16.4 mrad (y [-14.7   7.2], tau [-3.3  0.3], res 0.140, psi 22.5 deg)
+[my_solution   460 s]   zone: poor fit (1 in a row)
+[my_solution   474 s]     search r 12 nm #0: res 0.168, psi 44.0 deg, |y| 40.3
+[my_solution   477 s]     search r 12 nm #1: res 0.220, psi 26.5 deg, |y| 48.4
+[my_solution   480 s]     search r 12 nm #2: res 0.133, psi 25.0 deg, |y| 33.7
+[my_solution   482 s]     search r 12 nm #3: res 0.152, psi 59.0 deg, |y| 118.3
+[my_solution   485 s]     search r 12 nm #4: res 0.002, psi 22.5 deg, |y| 41.0
+[my_solution   488 s]     search r 12 nm #5: res 0.142, psi 24.5 deg, |y| 91.6
+[my_solution   488 s]   nbd search: res 0.002 at beam shift Point(x=1.286162e-06, y=-6.0703149e-07)
+[my_solution   498 s]   zone 4: alpha 2.95 beta -0.18: tilt off the zone 41.0 mrad (y [  3.3 -40.8], tau [-3.3  0.3], res 0.002, psi 22.5 deg)
+[my_solution   519 s]   zone 5: alpha 4.71 beta -0.04: tilt off the zone 16.4 mrad (y [-14.7   7.2], tau [-3.3  0.3], res 0.106, psi 22.5 deg)
+[my_solution   519 s]   zone: poor fit (1 in a row)
+[my_solution   532 s]     search r 12 nm #0: res 0.175, psi 22.0 deg, |y| 25.9
+[my_solution   536 s]     search r 12 nm #1: res 0.225, psi 25.5 deg, |y| 21.8
+[my_solution   538 s]     search r 12 nm #2: res 0.171, psi 64.0 deg, |y| 44.0
+[my_solution   541 s]     search r 12 nm #3: res 0.175, psi 68.5 deg, |y| 52.8
+[my_solution   544 s]     search r 12 nm #4: res 0.178, psi 22.0 deg, |y| 14.0
+[my_solution   547 s]     search r 12 nm #5: res 0.001, psi 22.5 deg, |y| 9.5
+[my_solution   547 s]   nbd search: res 0.001 at beam shift Point(x=1.2921529e-06, y=-5.9664828e-07)
+[my_solution   568 s]   zone 6: alpha 4.71 beta -0.04: tilt off the zone 9.3 mrad (y [ 0.3 -9.3], tau [-3.3  0.3], res 0.001, psi 22.5 deg)
+[my_solution   591 s]   zone 7: alpha 5.22 beta -0.02: tilt off the zone 0.4 mrad (y [ 0.3 -0.3], tau [-3.3  0.3], res 0.000, psi 22.5 deg)
+[my_solution   592 s]   zone axis: {'alpha': np.float64(5.216837079591014), 'beta': np.float64(-0.020613318812811796), 'err_mrad': 0.4334560128524446, 'n': 7, 'seconds': 423.8439712524414}
+[my_solution   592 s] zone axis: {'alpha': np.float64(5.216837079591014), 'beta': np.float64(-0.020613318812811796), 'err_mrad': 0.4334560128524446, 'n': 7, 'seconds': 423.8439712524414}
+[my_solution   599 s]   centre 245000 x it 0: offset 48.4 px (gain 1.00)
+[my_solution   603 s]   centre 245000 x it 1: offset 40.9 px (gain 1.00)
+[my_solution   608 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   641 s]   wobbler 245000 x: focus at readback +89 nm (spread 9 nm, 8 points)
+[my_solution   642 s] focus: readback 29 nm
+[my_solution   706 s] saved zone_axis_runs\MgO_small_cubes\MgO_small_cubes_hrtem_a5.22_b-0.04_1797476692.npy
+{"sample": "MgO_small_cubes", "found": false, "centre_offset_fraction": 0.3561803535700607, "misorientation_mrad": 0.5669811899015026, "zone_axis": [0, 0, -1], "alpha_deg": 5.216837079591014, "beta_deg": -0.042074129810217936, "n_images": 1, "defocus_error_nm": 25.7, "focus": 0.743, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 706.4, "score": 0.0, "eucentric_error_start_um": 17.97298396715462, "error": null, "eucentric_error_end_um": -0.06649572749295984}
+
+score 0.0000
