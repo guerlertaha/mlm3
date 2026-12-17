@@ -1,0 +1,273 @@
+[my_solution    19 s]   wobbler 46000 x: focus at readback -51238 nm (spread 18 nm, 8 points)
+[my_solution    20 s] height (coarse): True
+[my_solution    22 s]   overview 46000 x tile 0: 39 objects, pick at 121 px from centre
+[my_solution    27 s]   centre 46000 x it 0: offset 16.3 px (gain 1.00)
+[my_solution    28 s]   centre 46000 x it 1: offset 3.8 px (gain 1.00)
+[my_solution    28 s] search: {'r_px': 121.45163646489083}
+[my_solution    47 s]   wobbler 46000 x: focus at readback +72 nm (spread 40 nm, 8 points)
+[my_solution    50 s]   zoom 46000 x: centred True
+[my_solution    57 s]   centre 120000 x it 0: offset 4.5 px (gain 1.00)
+[my_solution    60 s]   centre 120000 x it 1: offset 7.4 px (gain 1.00)
+[my_solution    63 s]   centre 120000 x it 2: offset 5.1 px (gain 0.50)
+[my_solution    66 s]   centre 120000 x it 3: offset 2.9 px (gain 0.25)
+[my_solution    66 s]   zoom 120000 x: centred True
+[my_solution    70 s]   zoom 245000 x: centred True
+[my_solution    76 s]   centre 410000 x it 0: offset 13.7 px (gain 1.00)
+[my_solution    79 s]   centre 410000 x it 1: offset 21.3 px (gain 1.00)
+[my_solution    83 s]   centre 410000 x it 2: object not found near the expected place
+[my_solution    83 s]   zoom 410000 x: centred True
+[my_solution    83 s] zoom: True
+[my_solution    83 s] zone axis: None
+[my_solution    88 s]   centre 245000 x it 0: offset 11.8 px (gain 1.00)
+[my_solution    91 s]   centre 245000 x it 1: offset 7.4 px (gain 0.50)
+[my_solution    94 s]   centre 245000 x it 2: offset 20.6 px (gain 0.50)
+[my_solution    98 s]   centre 245000 x it 3: offset 7.0 px (gain 0.50)
+[my_solution   102 s]   centre 245000 x it 4: offset 10.8 px (gain 0.50)
+[my_solution   105 s]   centre 245000 x it 5: offset 4.5 px (gain 0.50)
+[my_solution   131 s]   wobbler 245000 x: focus at readback -16 nm (spread 9 nm, 8 points)
+[my_solution   132 s] focus: readback -77 nm
+[my_solution   142 s] saved zone_axis_runs\Au_on_holey_carbon\Au_on_holey_carbon_hrtem_a0.00_b0.00_1797468954.npy
+{"sample": "Au_on_holey_carbon", "found": true, "centre_offset_fraction": 0.04544181551936466, "misorientation_mrad": 106.09287629127356, "zone_axis": [-2, 3, 2], "alpha_deg": 0.0, "beta_deg": 0.0, "n_images": 1, "defocus_error_nm": -8.6, "focus": 0.914, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 141.8, "score": 0.0, "eucentric_error_start_um": 51.176524760550954, "error": null, "eucentric_error_end_um": 0.010245750502374307}
+[my_solution    53 s]   wobbler 46000 x: focus at readback +51225 nm (spread 31 nm, 8 points)
+[my_solution    54 s] height (coarse): True
+[my_solution    59 s]   overview 46000 x tile 0: 7 objects, pick at 79 px from centre
+[my_solution    71 s]   centre 46000 x it 0: offset 5.5 px (gain 1.00)
+[my_solution    74 s]   centre 46000 x it 1: offset 8.9 px (gain 0.50)
+[my_solution    77 s]   centre 46000 x it 2: offset 9.8 px (gain 0.50)
+[my_solution    80 s]   centre 46000 x it 3: offset 7.6 px (gain 0.50)
+[my_solution    83 s]   centre 46000 x it 4: offset 7.6 px (gain 0.50)
+[my_solution    86 s]   centre 46000 x it 5: offset 8.3 px (gain 0.50)
+[my_solution    86 s]   overview: centring at 46000 x failed
+[my_solution    86 s] search: {'r_px': 79.37568897338781}
+[my_solution   137 s]   wobbler 46000 x: focus at readback +0 nm (spread 95 nm, 8 points)
+[my_solution   143 s]   centre 46000 x it 0: offset 35.7 px (gain 1.00)
+[my_solution   146 s]   centre 46000 x it 1: offset 4.3 px (gain 1.00)
+[my_solution   149 s]   centre 46000 x it 2: offset 2.1 px (gain 1.00)
+[my_solution   149 s] zoom: skipped
+[my_solution   164 s]   calibration at 245000 x rejected (scale 0.76-1.21 px)
+[my_solution   175 s]   calibration at 245000 x rejected (scale 0.69-1.13 px)
+[my_solution   183 s]   centre 245000 x it 0: offset 99.5 px (gain 0.50)
+[my_solution   190 s]   centre 245000 x it 1: offset 81.2 px (gain 0.50)
+[my_solution   194 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   198 s]   centre 245000 x it 3: offset 27.5 px (gain 0.50)
+[my_solution   202 s]   centre 245000 x it 4: object not found near the expected place
+[my_solution   238 s]   nbd beam 8300 x I 0.5600: r 2092 nm, off 87.5 px, current nan e/s
+[my_solution   299 s]   condenser stig round 0: |e| 0.917 -> step (-0.756, +0.263)
+[my_solution   333 s]   condenser stig round 1: |e| 0.909 -> step (+0.767, -0.226)
+[my_solution   367 s]   condenser stig round 2: |e| 0.915 -> step (-0.766, +0.230)
+[my_solution   596 s]   condenser stig: |e| 0.035
+[my_solution   644 s]   nbd beam 21500 x I 0.5000: r 561 nm, off 0.0 px, current 1.86e+08 e/s
+[my_solution   661 s]   nbd beam 46000 x I 0.4849: r 166 nm, off 0.1 px, current 1.85e+08 e/s
+[my_solution   678 s]   nbd beam 120000 x I 0.4814: r 73 nm, off 0.1 px, current 1.84e+08 e/s
+[my_solution   691 s]   nbd beam 245000 x I 0.4798: r 31 nm, off 0.0 px, current 1.84e+08 e/s
+[my_solution   696 s]   nbd beam: I 0.4792, r 13.9 nm, centred to 0.1 px at 245000 x
+[my_solution   697 s]   nbd dose: 7.49e+03 e/px/s at 590 mm -> CL 460 mm, 1.23e+04 e/px/s
+[my_solution   701 s]   zone 1: alpha 0.00 beta 0.00: tilt off the zone 90.2 mrad (y [38.7 81.5], tau [-4.2  4. ], res 0.203)
+[my_solution   701 s]   zone: poor fit (1 in a row)
+[my_solution   742 s]   nbd search: no good pattern within 24 nm
+[my_solution   743 s]   zone axis: {'alpha': np.float64(0.0), 'beta': np.float64(0.0), 'err_mrad': None, 'n': 1, 'seconds': 593.7703447341919}
+[my_solution   743 s] zone axis: {'alpha': np.float64(0.0), 'beta': np.float64(0.0), 'err_mrad': None, 'n': 1, 'seconds': 593.7703447341919}
+[my_solution   749 s]   centre 245000 x it 0: offset 101.5 px (gain 0.50)
+[my_solution   753 s]   centre 245000 x it 1: object not found near the expected place
+[my_solution   756 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   783 s]   wobbler 245000 x: focus at readback -57 nm (spread 15 nm, 8 points)
+[my_solution   784 s] focus: readback -118 nm
+[my_solution   793 s] saved zone_axis_runs\MgO_cubes_on_lacey\MgO_cubes_on_lacey_hrtem_a0.00_b0.00_1797469755.npy
+{"sample": "MgO_cubes_on_lacey", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": 0.0, "beta_deg": 0.0, "n_images": 1, "defocus_error_nm": 5.6, "focus": 0.944, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 793.4, "score": 0.0, "eucentric_error_start_um": -51.16006389648405, "error": null, "eucentric_error_end_um": 0.06572084875480044}
+[my_solution    53 s]   wobbler 46000 x: focus at readback -18044 nm (spread 42 nm, 8 points)
+[my_solution    53 s] height (coarse): True
+[my_solution    57 s]   overview 46000 x tile 0: 6 objects, pick at 105 px from centre
+[my_solution    70 s]   centre 46000 x it 0: offset 11.4 px (gain 1.00)
+[my_solution    73 s]   centre 46000 x it 1: object not found near the expected place
+[my_solution    73 s] search: {'r_px': 104.93092966327897}
+[my_solution   123 s]   wobbler 46000 x: focus at readback -151 nm (spread 1326 nm, 8 points)
+[my_solution   123 s]   wobbler: spread > 150 nm, rejected
+[my_solution   123 s] zoom: skipped
+[my_solution   152 s]   centre 245000 x it 0: offset 31.5 px (gain 1.00)
+[my_solution   156 s]   centre 245000 x it 1: offset 29.7 px (gain 0.50)
+[my_solution   159 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   164 s]   centre 245000 x it 3: offset 17.7 px (gain 0.50)
+[my_solution   168 s]   centre 245000 x it 4: object not found near the expected place
+[my_solution   201 s]   nbd beam 8300 x I 0.5600: r 2102 nm, off 0.1 px, current 5.39e+08 e/s
+[my_solution   234 s]   condenser stig round 0: |e| 0.904 -> step (+0.337, -0.726)
+[my_solution   248 s]   condenser stig round 1: |e| 0.922 -> step (-0.328, +0.730)
+[my_solution   261 s]   condenser stig round 2: |e| 0.904 -> step (+0.367, -0.711)
+[my_solution   343 s]   condenser stig: |e| 0.055
+[my_solution   366 s]   nbd beam 21500 x I 0.5000: r 560 nm, off 0.2 px, current 5.43e+08 e/s
+[my_solution   387 s]   nbd beam 46000 x I 0.4850: r 165 nm, off 0.1 px, current 5.43e+08 e/s
+[my_solution   404 s]   nbd beam 120000 x I 0.4815: r 73 nm, off 0.1 px, current 5.41e+08 e/s
+[my_solution   418 s]   nbd beam 245000 x I 0.4799: r 29 nm, off 0.0 px, current 5.38e+08 e/s
+[my_solution   423 s]   nbd beam: I 0.4793, r 11.8 nm, centred to 0.0 px at 245000 x
+[my_solution   424 s]   nbd dose: 2.45e+04 e/px/s at 590 mm -> CL 460 mm, 4.03e+04 e/px/s
+[my_solution   428 s]   zone 1: alpha -0.08 beta -0.08: tilt off the zone 49.8 mrad (y [-39.1  30.7], tau [ 4.6 -3.7], res 0.181)
+[my_solution   428 s]   zone: poor fit (1 in a row)
+[my_solution   478 s]   nbd search: res 0.007 at beam shift Point(x=1.3652598e-06, y=-7.9403682e-07)
+[my_solution   484 s]   zone 2: alpha -0.08 beta -0.08: tilt off the zone 77.8 mrad (y [ 61.8 -47.4], tau [-3.3  2.4], res 0.009)
+[my_solution   504 s]   zone 3: alpha 1.75 beta 2.30: tilt off the zone 10.5 mrad (y [ 6.3 -8.4], tau [-3.3  2.4], res 0.005)
+[my_solution   526 s]   zone 4: alpha 2.20 beta 2.65: tilt off the zone 2.0 mrad (y [ 1.8 -0.9], tau [-3.3  2.4], res 0.003)
+[my_solution   553 s]   zone 5: alpha 2.25 beta 2.75: tilt off the zone 0.9 mrad (y [ 0.3 -0.9], tau [-3.3  2.4], res 0.000)
+[my_solution   553 s]   zone axis: {'alpha': np.float64(2.253888675847542), 'beta': np.float64(2.7499833484461553), 'err_mrad': 0.9180386342788281, 'n': 5, 'seconds': 429.8276982307434}
+[my_solution   553 s] zone axis: {'alpha': np.float64(2.253888675847542), 'beta': np.float64(2.7499833484461553), 'err_mrad': 0.9180386342788281, 'n': 5, 'seconds': 429.8276982307434}
+[my_solution   561 s]   centre 245000 x it 0: offset 73.2 px (gain 0.50)
+[my_solution   565 s]   centre 245000 x it 1: offset 56.1 px (gain 0.50)
+[my_solution   569 s]   centre 245000 x it 2: offset 25.1 px (gain 0.50)
+[my_solution   573 s]   centre 245000 x it 3: object not found near the expected place
+[my_solution   577 s]   centre 245000 x it 4: offset 11.3 px (gain 0.25)
+[my_solution   580 s]   centre 245000 x it 5: offset 12.3 px (gain 0.25)
+[my_solution   613 s]   wobbler 245000 x: focus at readback +103 nm (spread 9 nm, 8 points)
+[my_solution   614 s] focus: readback 42 nm
+[my_solution   679 s] saved zone_axis_runs\MgO_small_cubes\MgO_small_cubes_hrtem_a2.18_b2.69_1797470441.npy
+{"sample": "MgO_small_cubes", "found": true, "centre_offset_fraction": 0.06034750728266464, "misorientation_mrad": 0.9934146826722173, "zone_axis": [0, 0, -1], "alpha_deg": 2.1803627477903484, "beta_deg": 2.685926831254384, "n_images": 1, "defocus_error_nm": 31.1, "focus": 0.689, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 678.8, "score": 0.4503491458281077, "eucentric_error_start_um": 17.96963253665418, "error": null, "eucentric_error_end_um": -0.07401353922502096}
+[my_solution    19 s]   wobbler 46000 x: focus at readback -41124 nm (spread 21 nm, 8 points)
+[my_solution    19 s] height (coarse): True
+[my_solution    21 s]   overview 46000 x tile 0: 26 objects, pick at 71 px from centre
+[my_solution    27 s]   centre 46000 x it 0: offset 13.5 px (gain 1.00)
+[my_solution    28 s]   centre 46000 x it 1: offset 5.1 px (gain 1.00)
+[my_solution    30 s]   centre 46000 x it 2: offset 0.7 px (gain 1.00)
+[my_solution    30 s] search: {'r_px': 70.84137209286675}
+[my_solution    48 s]   wobbler 46000 x: focus at readback +62 nm (spread 67 nm, 8 points)
+[my_solution    51 s]   zoom 46000 x: centred True
+[my_solution    59 s]   centre 120000 x it 0: offset 7.4 px (gain 1.00)
+[my_solution    62 s]   centre 120000 x it 1: offset 7.4 px (gain 1.00)
+[my_solution    66 s]   centre 120000 x it 2: offset 4.7 px (gain 0.50)
+[my_solution    69 s]   centre 120000 x it 3: offset 7.6 px (gain 0.50)
+[my_solution    72 s]   centre 120000 x it 4: offset 4.5 px (gain 0.25)
+[my_solution    75 s]   centre 120000 x it 5: offset 2.1 px (gain 0.25)
+[my_solution    75 s]   zoom 120000 x: centred True
+[my_solution    81 s]   zoom 245000 x: centred True
+[my_solution    90 s]   centre 410000 x it 0: offset 10.8 px (gain 1.00)
+[my_solution    94 s]   centre 410000 x it 1: offset 5.7 px (gain 0.50)
+[my_solution    98 s]   centre 410000 x it 2: offset 9.5 px (gain 0.25)
+[my_solution   102 s]   centre 410000 x it 3: object not found near the expected place
+[my_solution   106 s]   centre 410000 x it 4: offset 19.8 px (gain 0.25)
+[my_solution   110 s]   centre 410000 x it 5: offset 20.5 px (gain 0.25)
+[my_solution   110 s]   zoom 410000 x: centred False
+[my_solution   110 s] zoom: False
+[my_solution   110 s] zone axis: None
+[my_solution   144 s]   wobbler 245000 x: focus at readback -50 nm (spread 9 nm, 8 points)
+[my_solution   145 s] focus: readback -110 nm
+[my_solution   172 s] saved zone_axis_runs\FeOx_core_shell\FeOx_core_shell_hrtem_a0.00_b-0.06_1797470657.npy
+{"sample": "FeOx_core_shell", "found": true, "centre_offset_fraction": 0.09173767645258507, "misorientation_mrad": 47.83832567196289, "zone_axis": [-2, -3, 2], "alpha_deg": 0.0, "beta_deg": -0.062432882481630536, "n_images": 1, "defocus_error_nm": -15.9, "focus": 0.841, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 171.6, "score": 0.0, "eucentric_error_start_um": 41.09960603983312, "error": null, "eucentric_error_end_um": 0.036870487188366496}
+[my_solution    54 s]   wobbler 46000 x: focus at readback +41859 nm (spread 43 nm, 8 points)
+[my_solution    54 s] height (coarse): True
+[my_solution    58 s]   overview 46000 x tile 0: nothing
+[my_solution    62 s]   overview 46000 x tile 1: nothing
+[my_solution    67 s]   overview 46000 x tile 2: nothing
+[my_solution    71 s]   overview 46000 x tile 3: nothing
+[my_solution    75 s]   overview 46000 x tile 4: nothing
+[my_solution    80 s]   overview 46000 x tile 5: nothing
+[my_solution    84 s]   overview 46000 x tile 6: nothing
+[my_solution    88 s]   overview 46000 x tile 7: nothing
+[my_solution    93 s]   overview 46000 x tile 8: nothing
+[my_solution    97 s]   overview 46000 x tile 9: nothing
+[my_solution   102 s]   overview 46000 x tile 10: nothing
+[my_solution   106 s]   overview 46000 x tile 11: nothing
+[my_solution   111 s]   overview 46000 x tile 12: nothing
+[my_solution   115 s]   overview 46000 x tile 13: nothing
+[my_solution   120 s]   overview 46000 x tile 14: nothing
+[my_solution   124 s]   overview 46000 x tile 15: nothing
+[my_solution   129 s]   overview 46000 x tile 16: nothing
+[my_solution   133 s]   overview 46000 x tile 17: 1 objects, pick at 146 px from centre
+[my_solution   147 s]   centre 46000 x it 0: offset 68.4 px (gain 1.00)
+[my_solution   150 s]   centre 46000 x it 1: offset 24.0 px (gain 1.00)
+[my_solution   153 s]   centre 46000 x it 2: offset 6.5 px (gain 1.00)
+[my_solution   156 s]   centre 46000 x it 3: offset 2.4 px (gain 1.00)
+[my_solution   156 s] search: {'r_px': 145.58769916125527}
+[my_solution   208 s]   wobbler 46000 x: focus at readback +119 nm (spread 111 nm, 8 points)
+[my_solution   213 s]   centre 46000 x it 0: offset 10.3 px (gain 0.50)
+[my_solution   216 s]   centre 46000 x it 1: offset 2.5 px (gain 0.50)
+[my_solution   219 s]   zoom 46000 x: centred True
+[my_solution   226 s]   zoom 120000 x: no blob
+[my_solution   226 s] zoom: False
+[my_solution   226 s] zone axis: None
+[my_solution   264 s]   wobbler 245000 x: focus at readback +1100 nm (spread 1202 nm, 8 points)
+[my_solution   264 s]   wobbler: spread > 150 nm, rejected
+[my_solution   298 s]   wobbler 245000 x: focus at readback -111 nm (spread 914 nm, 8 points)
+[my_solution   298 s]   wobbler: spread > 150 nm, rejected
+[my_solution   299 s] focus: readback -61 nm
+[my_solution   307 s] saved zone_axis_runs\nanotubes_on_lacey\nanotubes_on_lacey_hrtem_a-0.04_b0.00_1797470974.npy
+{"sample": "nanotubes_on_lacey", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": -0.03607177067172799, "beta_deg": 0.0, "n_images": 1, "defocus_error_nm": 146.1, "focus": 0.0, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 307.4, "score": 0.0, "eucentric_error_start_um": -41.8284721051665, "error": null, "eucentric_error_end_um": 0.14889087031731663}
+[my_solution    13 s]   wobbler 46000 x: focus at readback +12221 nm (spread 3535 nm, 8 points)
+[my_solution    13 s]   wobbler: spread > 150 nm, rejected
+[my_solution    13 s] height (coarse): False
+[my_solution    16 s]   overview 8300 x tile 0: 11 objects, pick at 128 px from centre
+[my_solution    25 s]   centre 8300 x it 0: offset 55.8 px (gain 1.00)
+[my_solution    26 s]   centre 8300 x it 1: object not found near the expected place
+[my_solution    29 s]   overview: candidate 0: nothing near the centre at 46 kx
+[my_solution    31 s]   centre 8300 x it 0: offset 39.8 px (gain 1.00)
+[my_solution    33 s]   centre 8300 x it 1: object not found near the expected place
+[my_solution    37 s]   centre 46000 x it 0: object not found near the expected place
+[my_solution    37 s] search: {'r_px': 116.8096742568868, 'confirmed': True}
+[my_solution    50 s]   wobbler 46000 x: focus at readback +15502 nm (spread 37 nm, 8 points)
+[my_solution    53 s]   centre 46000 x it 0: offset 139.5 px (gain 1.00)
+[my_solution    55 s]   centre 46000 x it 1: object not found near the expected place
+[my_solution    56 s]   centre 46000 x it 2: object not found near the expected place
+[my_solution    57 s]   zoom 46000 x: no blob
+[my_solution    57 s] zoom: False
+[my_solution    57 s] zone axis: None
+[my_solution    97 s]   wobbler 245000 x: focus at readback +385 nm (spread 1157 nm, 8 points)
+[my_solution    97 s]   wobbler: spread > 150 nm, rejected
+[my_solution   134 s]   wobbler 245000 x: focus at readback -315 nm (spread 423 nm, 8 points)
+[my_solution   134 s]   wobbler: spread > 150 nm, rejected
+[my_solution   135 s] focus: readback -61 nm
+[my_solution   156 s] saved zone_axis_runs\needles_on_holey\needles_on_holey_hrtem_a0.00_b-0.03_1797471138.npy
+{"sample": "needles_on_holey", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": 0.0, "beta_deg": -0.03272185466121261, "n_images": 1, "defocus_error_nm": 32.3, "focus": 0.677, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 155.8, "score": 0.0, "eucentric_error_start_um": -15.466760210998856, "error": null, "eucentric_error_end_um": 0.035264817969220985}
+[my_solution    55 s]   wobbler 46000 x: focus at readback -71947 nm (spread 42 nm, 8 points)
+[my_solution    55 s] height (coarse): True
+[my_solution    64 s]   overview 8300 x tile 0: 125 objects, pick at 191 px from centre
+[my_solution    79 s]   centre 8300 x it 0: offset 57.7 px (gain 1.00)
+[my_solution    85 s]   centre 8300 x it 1: offset 30.4 px (gain 0.50)
+[my_solution    89 s]   centre 8300 x it 2: object not found near the expected place
+[my_solution    93 s]   centre 8300 x it 3: offset 9.9 px (gain 0.50)
+[my_solution    96 s]   centre 8300 x it 4: object not found near the expected place
+[my_solution    96 s]   overview: centring candidate 0 at 8300 x failed
+[my_solution   101 s]   overview: candidate 0: nothing near the centre at 46 kx
+[my_solution   105 s]   centre 8300 x it 0: offset 97.2 px (gain 1.00)
+[my_solution   109 s]   centre 8300 x it 1: offset 16.3 px (gain 1.00)
+[my_solution   113 s]   centre 8300 x it 2: object not found near the expected place
+[my_solution   118 s]   overview: candidate 1: nothing near the centre at 46 kx
+[my_solution   121 s]   centre 8300 x it 0: offset 109.4 px (gain 1.00)
+[my_solution   129 s]   centre 8300 x it 1: offset 14.9 px (gain 1.00)
+[my_solution   132 s]   centre 8300 x it 2: object not found near the expected place
+[my_solution   137 s]   overview: candidate 2: nothing near the centre at 46 kx
+[my_solution   137 s]   overview: falling back to the first candidate centred at 8300 x
+[my_solution   137 s] search: {'r_px': 192.7705890430384, 'confirmed': False}
+[my_solution   189 s]   wobbler 46000 x: focus at readback +84 nm (spread 216 nm, 8 points)
+[my_solution   189 s]   wobbler: spread > 150 nm, rejected
+[my_solution   195 s]   centre 46000 x it 0: offset 109.6 px (gain 1.00)
+[my_solution   200 s]   centre 46000 x it 1: offset 53.6 px (gain 1.00)
+[my_solution   203 s]   centre 46000 x it 2: offset 3.8 px (gain 1.00)
+[my_solution   203 s]   zoom 46000 x: centred True
+[my_solution   208 s]   zoom 120000 x: no blob
+[my_solution   208 s] zoom: False
+[my_solution   208 s] zone axis: None
+[my_solution   244 s]   wobbler 245000 x: focus at readback +18 nm (spread 11 nm, 8 points)
+[my_solution   245 s] focus: readback -43 nm
+[my_solution   265 s] saved zone_axis_runs\Ag_nanoprisms\Ag_nanoprisms_hrtem_a-0.02_b-0.06_1797471414.npy
+{"sample": "Ag_nanoprisms", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": -0.02039076294997319, "beta_deg": -0.0606904635016186, "n_images": 1, "defocus_error_nm": 31.0, "focus": 0.69, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 264.9, "score": 0.0, "eucentric_error_start_um": 71.96382850871356, "error": null, "eucentric_error_end_um": 0.01636280695353065}
+[my_solution    21 s]   wobbler 46000 x: focus at readback +5760 nm (spread 13 nm, 8 points)
+[my_solution    21 s] height (coarse): True
+[my_solution    23 s]   overview 46000 x tile 0: 57 objects, pick at 122 px from centre
+[my_solution    29 s]   centre 46000 x it 0: offset 18.7 px (gain 1.00)
+[my_solution    31 s]   centre 46000 x it 1: offset 4.9 px (gain 1.00)
+[my_solution    32 s]   centre 46000 x it 2: offset 3.8 px (gain 0.50)
+[my_solution    32 s] search: {'r_px': 121.87083326210583}
+[my_solution    51 s]   wobbler 46000 x: focus at readback +39 nm (spread 64 nm, 8 points)
+[my_solution    53 s]   zoom 46000 x: centred True
+[my_solution    60 s]   centre 120000 x it 0: offset 2.5 px (gain 1.00)
+[my_solution    60 s]   zoom 120000 x: centred True
+[my_solution    68 s]   centre 245000 x it 0: offset 78.7 px (gain 0.50)
+[my_solution    72 s]   centre 245000 x it 1: object not found near the expected place
+[my_solution    76 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution    76 s]   zoom 245000 x: centred False
+[my_solution    76 s] zoom: False
+[my_solution    76 s] zone axis: None
+[my_solution    82 s]   centre 245000 x it 0: offset 55.3 px (gain 1.00)
+[my_solution    86 s]   centre 245000 x it 1: offset 19.6 px (gain 1.00)
+[my_solution    90 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   120 s]   wobbler 245000 x: focus at readback -52 nm (spread 23 nm, 8 points)
+[my_solution   121 s] focus: readback -113 nm
+[my_solution   144 s] saved zone_axis_runs\MgO_Au_ZnO_powder\MgO_Au_ZnO_powder_hrtem_a-0.08_b-0.03_1797471568.npy
+{"sample": "MgO_Au_ZnO_powder", "found": false, "centre_offset_fraction": 0.28717351128536417, "misorientation_mrad": 58.7455567750194, "zone_axis": [0, 0, -1], "alpha_deg": -0.07544266203793709, "beta_deg": -0.02740286092770733, "n_images": 1, "defocus_error_nm": 35.3, "focus": 0.647, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 144.0, "score": 0.0, "eucentric_error_start_um": -5.708981146864552, "error": null, "eucentric_error_end_um": 0.09017714446547132}
+
+score 0.0563
