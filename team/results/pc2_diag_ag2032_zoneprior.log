@@ -1,0 +1,110 @@
+[my_solution    17 s]   wobbler 46000 x: focus at readback -14542 nm (spread 24 nm, 8 points)
+      [truth] no Ag within 800 nm
+[my_solution    17 s] height (coarse): True
+      [truth] no Ag within 800 nm
+[my_solution    20 s]   overview 8300 x tile 0: 97 objects, pick at 117 px from centre
+      [truth] no Ag within 800 nm
+[my_solution    28 s]   centre 8300 x it 0: offset 22.2 px (gain 1.00)
+      [truth] img centre (-709, -2050): nearest Ag 311.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    31 s]   centre 8300 x it 1: offset 1.6 px (gain 1.00)
+      [truth] img centre (-386, -1990): nearest Ag 20.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    42 s]   centre 46000 x it 0: offset 28.3 px (gain 0.50)
+      [truth] img centre (-358, -2060): nearest Ag 70.4 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    45 s]   centre 46000 x it 1: offset 24.0 px (gain 0.50)
+      [truth] img centre (-360, -2055): nearest Ag 65.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    49 s]   centre 46000 x it 2: offset 20.2 px (gain 0.50)
+      [truth] img centre (-361, -2039): nearest Ag 53.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    52 s]   centre 46000 x it 3: offset 11.4 px (gain 0.50)
+      [truth] img centre (-382, -2027): nearest Ag 30.0 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    56 s]   centre 46000 x it 4: offset 1.4 px (gain 0.50)
+      [truth] img centre (-399, -2008): nearest Ag 4.4 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    56 s] search: {'r_px': 14.212670403551895, 'confirmed': True}
+      [truth] img centre (-399, -2008): nearest Ag 4.4 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    71 s]   wobbler 46000 x: focus at readback +145 nm (spread 70 nm, 8 points)
+      [truth] img centre (-355, -2029): nearest Ag 52.6 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    78 s]   centre 46000 x it 0: offset 5.1 px (gain 1.00)
+      [truth] img centre (-394, -1998): nearest Ag 8.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    81 s]   centre 46000 x it 1: offset 3.2 px (gain 1.00)
+      [truth] img centre (-390, -2008): nearest Ag 11.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    88 s]   centre 46000 x it 0: offset 5.8 px (gain 1.00)
+      [truth] img centre (-391, -2016): nearest Ag 15.9 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    91 s]   centre 46000 x it 1: offset 7.1 px (gain 1.00)
+      [truth] img centre (-392, -2019): nearest Ag 17.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    95 s]   centre 46000 x it 2: offset 7.1 px (gain 1.00)
+      [truth] img centre (-388, -2010): nearest Ag 14.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution    98 s]   centre 46000 x it 3: offset 5.1 px (gain 1.00)
+      [truth] img centre (-390, -2005): nearest Ag 10.8 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   102 s]   centre 46000 x it 4: offset 5.8 px (gain 1.00)
+      [truth] img centre (-387, -2014): nearest Ag 16.9 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   105 s]   centre 46000 x it 5: offset 5.1 px (gain 1.00)
+      [truth] img centre (-389, -2010): nearest Ag 13.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   105 s]   zoom 46000 x: centred False
+      [truth] img centre (-389, -2010): nearest Ag 13.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   105 s] zoom: False
+      [truth] img centre (-389, -2010): nearest Ag 13.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   125 s]   centre 245000 x it 0: offset 12.0 px (gain 1.00)
+      [truth] img centre (-393, -2000): nearest Ag 8.3 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   127 s]   centre 245000 x it 1: offset 24.4 px (gain 1.00)
+      [truth] img centre (-398, -1992): nearest Ag 12.0 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   130 s]   centre 245000 x it 2: object not found near the expected place
+      [truth] img centre (-390, -1988): nearest Ag 19.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   144 s]   nbd beam 8300 x I 0.5600: r 2081 nm, off 24.4 px, current 3.04e+08 e/s
+      [truth] img centre (-385, -1994): nearest Ag 18.6 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   157 s]   condenser stig round 0: |e| 0.971 -> 0.758, step (+0.492, -0.630), g 1.000
+      [truth] img centre (-380, -1992): nearest Ag 23.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   158 s]   condenser stig round 1: |e| 0.758 -> 0.755, step (-0.307, +0.506), g 1.000
+      [truth] img centre (-380, -1991): nearest Ag 23.9 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   159 s]   condenser stig round 2: |e| 0.755 -> 0.299, step (+0.115, -0.160), g 0.500
+      [truth] img centre (-380, -1991): nearest Ag 24.4 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   161 s]   condenser stig round 3: |e| 0.299 -> 0.193, step (+0.019, -0.030), g 0.250
+      [truth] img centre (-379, -1991): nearest Ag 24.8 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   162 s]   condenser stig round 4: |e| 0.193 -> 0.135, step (+0.011, -0.016), g 0.250
+      [truth] img centre (-379, -1991): nearest Ag 25.3 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   163 s]   condenser stig round 5: |e| 0.135 -> 0.100, step (+0.006, -0.011), g 0.250
+      [truth] img centre (-378, -1991): nearest Ag 25.7 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   165 s]   condenser stig: |e| 0.100
+      [truth] img centre (-378, -1990): nearest Ag 26.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   172 s]   nbd beam 21500 x I 0.4962: r 459 nm, off 1.3 px, current 3.04e+08 e/s
+      [truth] img centre (-366, -1982): nearest Ag 40.8 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   180 s]   nbd beam 46000 x I 0.4851: r 168 nm, off 1.9 px, current 3.03e+08 e/s
+      [truth] img centre (-366, -1982): nearest Ag 41.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   186 s]   nbd beam 120000 x I 0.4816: r 73 nm, off 1.8 px, current 3e+08 e/s
+      [truth] img centre (-365, -1982): nearest Ag 42.0 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   194 s]   nbd beam 245000 x I 0.4801: r 25 nm, off 1.3 px, current 2.99e+08 e/s
+      [truth] img centre (-363, -1980): nearest Ag 44.3 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   198 s]   nbd beam: I 0.4798, r 14.8 nm, centred to 0.4 px at 245000 x
+      [truth] img centre (-362, -1980): nearest Ag 45.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   208 s]   nbd dose: 9.72e+03 e/px/s at 590 mm -> CL 460 mm, 1.6e+04 e/px/s
+      [truth] img centre (-374, -1987): nearest Ag 31.4 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   210 s]   general: 1 spots at (-0.05, -0.07): spot search
+      [truth] img centre (-374, -1987): nearest Ag 31.6 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   269 s]   nbd spot search: nothing within 32 nm
+      [truth] img centre (-329, -1968): nearest Ag 80.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   270 s]   general: pattern 1 at (-0.05, -0.07): 1 spots
+      [truth] img centre (-329, -1968): nearest Ag 80.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   293 s]   general: pattern 2 at (0.95, -0.07): 6 spots
+      [truth] img centre (-383, -1988): nearest Ag 23.3 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   316 s]   general: pattern 3 at (-0.05, 0.93): 3 spots
+      [truth] img centre (-368, -1989): nearest Ag 35.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   336 s]   general 0: Ag score 0.969 t 22 per [0.96 0.99] off [ 227.2 -176.7]: zone [1, 1, 1] at (0.82, 1.09), 15.3 mrad from (-0.05, 0.93)
+      [truth] img centre (-368, -1989): nearest Ag 35.2 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   364 s]   general: pattern 4 at (0.82, 1.09): 3 spots
+      [truth] img centre (-393, -2008): nearest Ag 8.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   364 s]   general 1: Ag score 0.928 t 22 per [0.92 0.92 0.95] off [ 227.2 -176.7]: zone [1, 1, 1] at (0.99, 1.63), 9.9 mrad from (0.82, 1.09)
+      [truth] img centre (-393, -2008): nearest Ag 8.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   385 s]   general: pattern 5 at (0.99, 1.63): 6 spots
+      [truth] img centre (-382, -1996): nearest Ag 19.6 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   386 s]   general 2: Ag score 0.925 t 15 per [0.9  0.86 0.92 0.98] off [ 227.2 -176.7]: zone [1, 1, 1] at (1.20, 1.91), 6.0 mrad from (0.99, 1.63)
+      [truth] img centre (-382, -1996): nearest Ag 19.6 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   411 s]   general: pattern 6 at (1.20, 1.91): 7 spots
+      [truth] img centre (-391, -2000): nearest Ag 10.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   412 s]   general 3: Ag score 0.924 t 15 per [0.9  0.86 0.93 0.97 0.93] off [ 227.2 -176.7]: zone [1, 1, 1] at (1.20, 1.89), 0.4 mrad from (1.20, 1.91)
+      [truth] img centre (-391, -2000): nearest Ag 10.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   413 s]   zone axis: {'alpha': 1.2008414387900386, 'beta': 1.9059545634890815, 'uvw': [1, 1, 1], 'err_mrad': 0.3618189352017544, 'n': 6, 'score': np.float64(0.9244159434671353), 'mat': 'Ag', 'seconds': 307.48863530158997}
+      [truth] img centre (-391, -2000): nearest Ag 10.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   413 s] zone axis: {'alpha': 1.2008414387900386, 'beta': 1.9059545634890815, 'uvw': [1, 1, 1], 'err_mrad': 0.3618189352017544, 'n': 6, 'score': np.float64(0.9244159434671353), 'mat': 'Ag', 'seconds': 307.48863530158997}
+      [truth] img centre (-391, -2000): nearest Ag 10.5 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   462 s]   wobbler 245000 x: focus at readback -31 nm (spread 5 nm, 8 points)
+      [truth] img centre (-375, -2008): nearest Ag 26.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
+[my_solution   463 s] focus: readback -92 nm
+      [truth] img centre (-375, -2008): nearest Ag 26.1 nm (size {'d': 101.515, 't': 13.535}), 2nd -1.0 nm
