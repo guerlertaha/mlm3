@@ -19,6 +19,7 @@ for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
         L.tilt_abs(m, 0.0, 0.0)
         L.set_mag(m, 245000); L.shot(m, 512, 0.2); cx, cy = truth()["centre_nm"]
         ps = [q for q in za.ms.build(S).truth(cx - 1500, cy - 1500, cx + 1500, cy + 1500)["particles"] if q["material"] == "MgO"]
+        ps_all = ps
         q = min(ps, key=lambda q: math.hypot(q["x_nm"] - cx, q["y_nm"] - cy)); R = q["orientation_matrix"]
         def mis():
             p = m.specimen.stage.position; return za.zone_misorientation(R, st, math.degrees(p.a), math.degrees(p.b))
@@ -38,7 +39,8 @@ for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
                     L.centre_on(m, 245000, p0, defocus_um=-2.0, t=1.0, log=lambda *a: None)
                 REF["r"] = L.make_ref(m)
                 L.shot(m, 512, 0.1); c = truth()["centre_nm"]
-                print("      [truth] after calibration + centre_on: cube off centre %.1f nm" % math.hypot(q["x_nm"] - c[0], q["y_nm"] - c[1]))
+                dd = sorted((math.hypot(o["x_nm"] - c[0], o["y_nm"] - c[1]), o["size_nm"]["a"]) for o in ps_all)[:3]
+                print("      [truth] after calibration + centre_on: nearest cubes (dist, size nm): %s" % [(round(a, 1), round(b, 1)) for a, b in dd])
                 return
             L.recentre_ref(m, REF["r"], log=lambda *a: None)
             L.shot(m, 512, 0.1); c = truth()["centre_nm"]

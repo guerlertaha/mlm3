@@ -879,7 +879,7 @@ def nbd_beam_setup(m, log=print, spot=9, plan=((8300, 450), (21500, 150), (46000
                 d = _centre_beam(m, J, tol_px=1.0, it=4) or d
                 I = m.optics.intensity
                 NBD.update(bs=m.optics.deflectors.beam_shift, I=I, I_nbd=I, r_nm=d["r"] * px * 1e9,
-                           r_nbd=d["r"] * px * 1e9, spot=spot, J=J, mag=mag, stig_nbd=m.optics.stigmators.condenser_stigmator)
+                           r_nbd=d["r"] * px * 1e9, spot=spot, J=J, px=px, mag=mag, stig_nbd=m.optics.stigmators.condenser_stigmator)
                 log("  nbd beam: I %.4f, r %.1f nm, centred to %.1f px at %d x" % (I, NBD["r_nm"], np.hypot(*(d["c"] - 255.5)), mag))
                 break
             if r_t is not None:
@@ -1015,6 +1015,34 @@ def est_mgo001(pat, pxi, pats):
 
 ZONE_ESTIMATOR = {}          # crystal name -> estimator(pat, pxi, pats) (see est_mgo001); MgO is the default
 
+def nbd_search(m, est, rings=((12.0, 6), (24.0, 8)), log=print):
+    """The centred cube is often missed by 10-20 nm (centring at 245 kx on defocused frames, stage backlash).
+    Beam-shift search with the NBD beam around the stored position: rings of radius r nm with k points, stops at the
+    first ring holding a good pattern (est res < 0.05); among those, the strongest fit (lowest res). The best
+    position becomes NBD['bs'] for the rest of the run. Costs ~1.5 s per pattern (no mode switch in between).
+    Returns (y, f, pattern) or None."""
+    from autoscript_tem_microscope_client.structures import Point
+    J = NBD.get("J"); px = NBD.get("px") or _PX.get(round(NBD.get("mag", 245000)))
+    if J is None or px is None:
+        return None
+    b0 = NBD["bs"]; best = None
+    for r_nm, k in rings:
+        for j in range(k):
+            a = 2 * math.pi * (j + 0.5 * (r_nm > 15)) / k
+            dpx = np.array([math.sin(a), math.cos(a)]) * r_nm * 1e-9 / px        # rows, cols in the 512 frame
+            db = np.linalg.solve(J, dpx)
+            NBD["bs"] = Point(b0.x + float(db[0]), b0.y + float(db[1]))
+            pat, pxi = nbd_pattern(m, log=log)
+            f = est(pat, pxi, [pat]); f.setdefault("res", 0.0)
+            if f["res"] <= 0.05 and (best is None or f["res"] < best[1]["res"]):
+                best = (NBD["bs"], f, pat)
+        if best is not None:
+            break
+    NBD["bs"] = b0 if best is None else best[0]
+    log("  nbd search: %s" % ("no good pattern within %.0f nm" % rings[-1][0] if best is None else
+                              "res %.3f at beam shift %s" % (best[1]["res"], best[0])))
+    return None if best is None else (np.asarray(best[1]["e"], float), best[1], best[2])
+
 def _gain(y):
     """Step gain by |y| (mrad): 0.75 far (> 30: the magnitude of the estimate can be up to ~35 % high), 0.95 near."""
     return float(np.interp(y, [20.0, 30.0], [0.95, 0.75]))
@@ -1067,6 +1095,11 @@ def align_loop(m, recentre=None, max_iter=10, log=print, cryst="MgO", estimator=
                     break
                 if recentre is not None:
                     recentre()
+                r = nbd_search(m, est, log=log)
+                m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+                if r is None:
+                    break
+                bad = 0; pats.append(r[2])
                 continue
             bad = 0
             ny = float(np.hypot(*y))
