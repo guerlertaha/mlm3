@@ -608,6 +608,27 @@ def calibrate_checked(m, mag, defocus_um, t=1.0, tries=2, log=print):
 
 ZOOM = ((46000, -8.0, 2.0), (120000, -3.0, 1.0), (245000, -2.0, 2.0), (410000, -1.0, 2.0))
 
+def handover_xcorr(m, lo=(120000, -2.0, 1.0), hi=(245000, -2.0, 1.0), max_px=150.0, log=print):
+    """Object centred at lo: bring it to the centre at hi by phase correlation with the magnified centre of the lo
+    frame (no detection, so no jump to a strand edge). koord sketch (messages/strateji 0725). Returns the shift or None."""
+    from scipy.ndimage import zoom as _zoom
+    im_lo, px_lo = search_shot(m, lo[0], defocus_um=lo[1], t=lo[2])
+    im_hi, px_hi = search_shot(m, hi[0], defocus_um=hi[1], t=hi[2]); _PX[round(hi[0])] = px_hi
+    n = im_hi.shape[0]; s = px_lo / px_hi
+    h = int(round(n / s / 2)); c = im_lo.shape[0] // 2
+    ref = _zoom(im_lo[c - h:c + h, c - h:c + h], n / (2 * h), order=1)[:n, :n]
+    if ref.shape != im_hi.shape:
+        return None
+    sft = np.asarray(xcorr_shift(im_hi, ref), float)
+    M = _CAL.get(round(hi[0]))
+    M = scaled_matrix(hi[0], px_hi) if M is None else M
+    log("  handover %d->%d x: shift %s px" % (lo[0], hi[0], np.round(sft, 1)))
+    if M is None or np.hypot(*sft) > max_px:
+        return None
+    if np.hypot(*sft) > 3:
+        d = -(np.array(M) @ sft); move_rel_bl(m, dx=float(d[0]), dy=float(d[1]))
+    return sft
+
 def zoom_and_centre(m, zoom=ZOOM, log=print, ref=None):
     """Recentre at each magnification step: the picture jumps between magnifications (projector/image shift),
     so the particle centred at 46 kx can sit ~100 nm off at 120 kx. Each step: defocused frame, blob nearest
