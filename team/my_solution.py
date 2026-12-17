@@ -46,7 +46,7 @@ def height_coarse(m):
 
 # zoom ladders: (magnification, defocus um, exposure s). Nanotubes (~2.5 nm wide) need much stronger defocus.
 ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0), (245000, -3.0, 2.0), (410000, -2.0, 2.0)),
-                  "Ag_nanoprisms": ((46000, -8.0, 2.0), (120000, -6.0, 2.0), (245000, -4.0, 2.0), (410000, -2.0, 2.0))}   # thin prisms
+                  "Ag_nanoprisms": ((46000, -8.0, 2.0), (120000, -6.0, 2.0), (245000, -4.0, 2.0))}   # thin prisms; no 410 kx (prism fills the field)
 
 
 ZOOM_RETRY = False    # off: lacey 2027 run 9 had zoom False but found (0.14); the retry would leave that cube (koord)

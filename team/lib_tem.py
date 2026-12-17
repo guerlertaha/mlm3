@@ -223,6 +223,14 @@ def find_dark(im, px, d_nm=50.0, k=5.0, ctx=5.0, border=0.08):
     7/11 frames, one of the 3 darkest in 9/11 (find_particles2: 4/11). Sorted by r_px; 'strength' = z."""
     from scipy import ndimage as ndi
     im = np.asarray(im, float)
+    f = int(d_nm * 1e-9 / px / 8)                 # large spot in px (high mag): bin f x f first (median filter speed)
+    if f >= 2:
+        n0 = im.shape[0] // f * f
+        out = find_dark(im[:n0, :n0].reshape(n0 // f, f, n0 // f, f).mean(axis=(1, 3)), px * f, d_nm, k, ctx, border)
+        c0f = (n0 // f - 1) / 2; c0 = (im.shape[0] - 1) / 2
+        for o in out:
+            o["x"] = (o["x"] + 0.5) * f - 0.5; o["y"] = (o["y"] + 0.5) * f - 0.5; o["r_px"] = math.hypot(o["x"] - c0, o["y"] - c0)
+        return sorted(out, key=lambda a: a["r_px"])
     g = im / np.maximum(ndi.gaussian_filter(im, 40), 1e-9) - 1.0
     n = g.shape[0]; c0 = (n - 1) / 2
     d = d_nm * 1e-9 / px
@@ -246,8 +254,8 @@ def find_objects(im, px, sample=None):
         return find_tubes(im, px)
     if sample in LINES:
         return find_lines(im, px, **LINES[sample])
-    if sample == "Ag_nanoprisms" and px > 5e-9:
-        return find_dark(im, px)
+    if sample == "Ag_nanoprisms":                 # high mag too: Hessian blobs track prism corners/edges (diag 2032: 120 kx 9 nm, 245 kx -> 90 nm)
+        return find_dark(im, px, d_nm=50.0 if px > 5e-9 else 60.0)
     return find_particles2(im, px, sample=sample)
 
 def find_tubes(im, px, k=3.0, min_strength=30.0, min_contrast=6.0, strand_k=6.0, min_len_nm=150.0, max_gap_px=10,
