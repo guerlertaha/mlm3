@@ -1406,6 +1406,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 recentre()
             bs_centre()
             return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None, score=r["score"], mat=r["mat"])
+        miss = 0
         for it in range(max_iter):
             fam = family[1] if (family is not None and r["mat"] == family[0]) else None
             z = pick_zone(r["Rs"], M, ab, prefer=zone, family=fam)
@@ -1428,7 +1429,10 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             dab = np.array(z[1]) - np.array(ab); ln = float(np.hypot(*dab))
             if ln > max_step:                              # far zone: steps of max_step deg (particle walk, recentre)
                 dab = dab * max_step / ln
-            ab = (ab[0] + float(dab[0]), ab[1] + float(dab[1])); take(*ab)
+            ab = (ab[0] + float(dab[0]), ab[1] + float(dab[1])); P = take(*ab)
+            miss = miss + 1 if len(P["spots"]) < min_spots else 0
+            if miss >= 2:                                  # two moves without a crystal: particle lost (FeOx smoke 2029: 20 deg walk, 0 spots)
+                log("  general: no crystal in the last 2 patterns: back to the start tilt"); zone = None; break
             r = fit(prior=r["Rs"]); M = O.material(zone_mat or r["mat"])
             bad = [k for k, sc in enumerate(r["per"]) if sc < (0.8 if min_score >= 0.8 else min_score - 0.05)]
             if bad and len(obs) - len(bad) >= 2:            # a pattern of another particle / carbon: drop, refit
