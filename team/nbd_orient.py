@@ -20,29 +20,80 @@ MAX_INDEX = 3
 _MAT = {}
 
 
-def material(name):
-    """Reflections (hkl, G 1/nm crystal frame, |g|, q 1/nm) and direct lattice of a twin material (crystallography
-    from its CIF: lattice and structure factors; no specimen truth)."""
+# Crystallography written out by hand (public literature values; no twin library inside a run, rule pc1/Taha/Erkin
+# 2026-12-17_0430). a, c in Angstrom; atoms in fractional coordinates of the full cell.
+_FCC = [(0, 0, 0), (0, .5, .5), (.5, 0, .5), (.5, .5, 0)]
+_RC = [(0, 0, 0), (2 / 3, 1 / 3, 1 / 3), (1 / 3, 2 / 3, 2 / 3)]         # rhombohedral centring (hex setting)
+
+
+def _hematite():
+    z, x = 0.3553, 0.306
+    fe = [(0, 0, z), (0, 0, -z), (0, 0, .5 + z), (0, 0, .5 - z)]
+    o = [(x, 0, .25), (0, x, .25), (-x, -x, .25), (-x, 0, .75), (0, -x, .75), (x, x, .75)]
+    at = [("Fe", tuple(np.add(p, t) % 1)) for p in fe for t in _RC] + [("O", tuple(np.add(p, t) % 1)) for p in o for t in _RC]
+    return dict(kind="hex", a=5.036, c=13.749, atoms=at)
+
+
+CRYSTALS = {
+    "Au": dict(kind="cubic", a=4.078, atoms=[("Au", p) for p in _FCC]),
+    "Ag": dict(kind="cubic", a=4.086, atoms=[("Ag", p) for p in _FCC]),
+    "MgO": dict(kind="cubic", a=4.212, atoms=[("Mg", p) for p in _FCC] + [("O", tuple(np.add(p, .5) % 1)) for p in _FCC]),
+    "FeO": dict(kind="cubic", a=4.332, atoms=[("Fe", p) for p in _FCC] + [("O", tuple(np.add(p, .5) % 1)) for p in _FCC]),
+    "ZnO": dict(kind="hex", a=3.250, c=5.207, atoms=[("Zn", (1 / 3, 2 / 3, 0)), ("Zn", (2 / 3, 1 / 3, .5)),
+                                                    ("O", (1 / 3, 2 / 3, .382)), ("O", (2 / 3, 1 / 3, .882))]),
+    "graphite": dict(kind="hex", a=2.464, c=6.711, atoms=[("C", (0, 0, .25)), ("C", (0, 0, .75)),
+                                                         ("C", (1 / 3, 2 / 3, .25)), ("C", (2 / 3, 1 / 3, .75))]),
+    "hBN": dict(kind="hex", a=2.504, c=6.661, atoms=[("B", (1 / 3, 2 / 3, .25)), ("B", (2 / 3, 1 / 3, .75)),
+                                                    ("N", (2 / 3, 1 / 3, .25)), ("N", (1 / 3, 2 / 3, .75))]),
+    "Fe2O3_hematite": _hematite(),
+}
+Z = dict(B=5, C=6, N=7, O=8, Mg=12, Fe=26, Zn=30, Ag=47, Au=79)
+A0 = 0.529177                                # Bohr radius, Angstrom
+
+
+def f_electron(el, s):
+    """Electron scattering factor (Angstrom) of a neutral atom from the Moliere screened Coulomb potential (three
+    Yukawa terms, Thomas-Fermi radius R = 0.885 a0 Z^(-1/3)): f = 2 Z / a0 sum_i a_i / (q^2 + (b_i / R)^2),
+    q = 4 pi s, s = sin(theta)/lambda in 1/Angstrom."""
+    z = Z[el]; R = 0.885 * A0 * z ** (-1 / 3)
+    q2 = (4 * math.pi * s) ** 2
+    return 2 * z / A0 * sum(a / (q2 + (b / R) ** 2) for a, b in ((0.35, 0.3), (0.55, 1.2), (0.10, 6.0)))
+
+
+def lattice(c):
+    if c["kind"] == "cubic":
+        return np.eye(3) * c["a"]
+    a, cc = c["a"], c["c"]
+    return np.array([[a, 0, 0], [-a / 2, a * math.sqrt(3) / 2, 0], [0, 0, cc]])
+
+
+def material(name, B_dw=0.5):
+    """Reflections (hkl, G 1/nm crystal frame, |g|, q 1/nm), direct lattice (nm) and zone axes |uvw| <= 3."""
     if name in _MAT:
         return _MAT[name]
-    from mlm3 import zone_axis as za
-    st = za.ms.material(name).structure
-    B = np.asarray(st.B, float) * 10.0                       # rows: reciprocal vectors, 1/nm
-    A = np.asarray(st.A, float) / 10.0                       # rows: direct vectors, nm
+    c = CRYSTALS[name]
+    A = lattice(c)                                            # rows: direct vectors, Angstrom
+    Bm = np.linalg.inv(A).T                                   # rows: reciprocal vectors, 1/Angstrom
+    B = Bm * 10.0; Anm = A / 10.0
     n = [int(math.ceil(11.5 / np.linalg.norm(b))) for b in B]
     hkl = np.array([h for h in itertools.product(*[range(-k, k + 1) for k in n]) if any(h)], float)
     G = hkl @ B; g = np.linalg.norm(G, axis=1)
     keep = g <= 11.5
     hkl, G, g = hkl[keep], G[keep], g[keep]
-    V = np.abs(np.asarray(st.V_g(hkl.astype(int)), complex))
+    s = g / 20.0                                              # sin(theta)/lambda in 1/Angstrom = g/2, g in 1/nm -> /10
+    F = np.zeros(len(g), complex)
+    for el, fr in c["atoms"]:
+        F += f_electron(el, s) * np.exp(2j * math.pi * (hkl @ np.asarray(fr, float)))
+    vol = abs(np.linalg.det(A))
+    V = np.abs(F) * 47.878 / vol * np.exp(-B_dw * s * s)     # |V_g| in volts (non-relativistic constant)
     keep = V > 0.05 * V.max()
     hkl, G, g, V = hkl[keep], G[keep], g[keep], V[keep]
-    q = SIGMA * V / math.pi
+    q = SIGMA * V / math.pi                                   # 1 / extinction distance (SIGMA relativistic)
     zones = []
     for uvw in itertools.product(range(-MAX_INDEX, MAX_INDEX + 1), repeat=3):
         if any(uvw) and math.gcd(*[abs(v) for v in uvw]) == 1 and next(v for v in uvw if v) > 0:
-            d = A.T @ np.array(uvw, float); zones.append((uvw, d / np.linalg.norm(d)))
-    _MAT[name] = dict(hkl=hkl, G=G, g=g, q=q, A=A, B=B, zones=zones, name=name)
+            d = Anm.T @ np.array(uvw, float); zones.append((uvw, d / np.linalg.norm(d)))
+    _MAT[name] = dict(hkl=hkl, G=G, g=g, q=q, A=Anm, B=B, zones=zones, name=name)
     return _MAT[name]
 
 

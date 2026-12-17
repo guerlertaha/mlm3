@@ -1272,12 +1272,12 @@ def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=3, l
     return None if best is None else (best[2], best[3])
 
 
-def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=5, tol_mrad=1.5, min_spots=3):
+def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol_mrad=1.5, min_spots=3, max_step=4.0):
     """Zone-axis alignment for any crystal (nbd_orient): patterns at the start tilt and at +d_test in alpha and in
     beta -> joint orientation (crystal -> specimen) -> nearest reachable zone, approached directly (stage angles from
     the orientation) -> pattern there, joint fit again, until the remaining move is < tol_mrad. A pattern without
     a crystal (fewer than min_spots spots) triggers a beam-shift spot search. mats: candidate materials (the best
-    joint score wins). Ends in imaging mode. Returns dict(alpha, beta, uvw, err_mrad (predicted), n, score, mat)."""
+    joint score wins). Moves longer than max_step deg go in steps (pattern and joint fit after each). Ends in imaging mode. Returns dict(alpha, beta, uvw, err_mrad (predicted), n, score, mat)."""
     from autoscript_tem_microscope_client.enumerations import ProjectorMode
     O = _orient()
     obs = []; n = [0]; pxi_ = [None]
@@ -1326,7 +1326,10 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=5, tol
                 it, r["mat"], r["score"], r["t"], np.round(r["per"], 2), list(zone), z[1][0], z[1][1], err, ab[0], ab[1]))
             if err < tol_mrad:
                 break
-            ab = z[1]; take(*ab)
+            dab = np.array(z[1]) - np.array(ab); ln = float(np.hypot(*dab))
+            if ln > max_step:                              # far zone: steps of max_step deg (particle walk, recentre)
+                dab = dab * max_step / ln
+            ab = (ab[0] + float(dab[0]), ab[1] + float(dab[1])); take(*ab)
             r = fit(prior=r["Rs"]); M = O.material(r["mat"])
         uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
         err = float(np.hypot(*e))
