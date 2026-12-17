@@ -227,7 +227,7 @@ def find_dark(im, px, d_nm=50.0, k=5.0, ctx=5.0, border=0.08):
     if f >= 2:
         n0 = im.shape[0] // f * f
         out = find_dark(im[:n0, :n0].reshape(n0 // f, f, n0 // f, f).mean(axis=(1, 3)), px * f, d_nm, k, ctx, border)
-        c0f = (n0 // f - 1) / 2; c0 = (im.shape[0] - 1) / 2
+        c0 = (im.shape[0] - 1) / 2
         for o in out:
             o["x"] = (o["x"] + 0.5) * f - 0.5; o["y"] = (o["y"] + 0.5) * f - 0.5; o["r_px"] = math.hypot(o["x"] - c0, o["y"] - c0)
         return sorted(out, key=lambda a: a["r_px"])
@@ -1258,6 +1258,7 @@ GENERAL_MATS = {"Au_on_holey_carbon": ["Au"], "FeOx_core_shell": ["Fe2O3_hematit
                 "needles_on_holey": ["ZnO"], "nanotubes_on_lacey": ["graphite"], "MgO_Au_ZnO_powder": ["MgO", "Au", "ZnO"]}
 TILT_LIMIT_DEG = 25.0                      # |alpha|, |beta| allowed for a target zone
 GEN_LAST = []                              # (pattern, alpha, beta, pxi) of the last align_general run (dev)
+SAVE_GENLAST = False                       # dev: write GEN_LAST to team/data/genlast_*.npz (off in the submission)
 GENERAL_MIN_SCORE = {"FeOx_core_shell": 0.7}
 ZONE_MAT = {"FeOx_core_shell": "Fe2O3_hematite"}   # scored crystal = hematite core (koord 0825)
 ZONE_FAMILY = {"Ag_nanoprisms": ("Ag", (1, 1, 1))}     # flat {111} prisms (koord 0850): only <111>, only if fit material is Ag
@@ -1453,11 +1454,13 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         raise
     finally:
         m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
-        try:                                               # dev log only: the patterns of this run for offline analysis
+        try:                                               # dev log only (SAVE_GENLAST): the patterns of this run for offline analysis
+            if not SAVE_GENLAST:
+                raise StopIteration
             import os
             dd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"); os.makedirs(dd, exist_ok=True)
             np.savez_compressed(os.path.join(dd, "genlast_%s_%d.npz" % (SAMPLE, int(time.time()))),
-                                pats=np.array([g[0] for g in GEN_LAST]), ab=np.array([(g[1], g[2]) for g in GEN_LAST]),
+                                pats=np.array([g[0] for g in GEN_LAST], np.float32), ab=np.array([(g[1], g[2]) for g in GEN_LAST]),
                                 pxi=np.array([g[3] for g in GEN_LAST], float))
         except Exception:
             pass
