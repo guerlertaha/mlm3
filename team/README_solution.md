@@ -1,0 +1,103 @@
+# Challenge 3.11 — automated zone-axis alignment: our solution  (DRAFT, results filled in after the final run)
+
+Entry point: `team/my_solution.py` (`run(microscope, sample, out_dir)`). It needs `lib_tem.py`, `nbd_fit.py` and
+`nbd_orient.py` in the same folder. Dependencies: numpy, scipy, scikit-image (nanotube detector only) and the
+AutoScript client. The solution uses only AutoScript calls and camera frames. It reads no twin ground truth: we
+used truth only in development scripts (`diag_track.py`, `test_*`, `collect_*`), which the solution does not import.
+
+## Installation
+1. Set up the twin and the challenge repository as described in the MLM3_Challenges / EDMORE instructions. The TEM
+   twin must listen on port 7524.
+2. `pip install -r requirements.txt` (pinned: numpy 2.4.6, scipy 1.17.1, scikit-image 0.26.0,
+   autoscript_tem_microscope_client 1.17.0, autoscript-core 1.3.0 from the EDMORE wheels).
+3. Run from the MLM3_Challenges root, so that `mlm3` imports:
+
+```sh
+python -m mlm3.zone_axis <path>/team/my_solution.py --seed 2026            # all specimens
+python -m mlm3.zone_axis <path>/team/my_solution.py --samples MgO_small_cubes --seed 2028
+```
+
+## Hardware and time per seed
+- pc1: Windows 11, AMD Ryzen 7 4700U (8 cores), 24 GB RAM, Python 3.11.6, twin `lod=auto`.
+- pc2: macOS, Apple Silicon.
+- Wall time per specimen (development runs): Au 170–200 s, FeOx 180–320 s, Ag 330–610 s, MgO 600–800 s,
+  needles / nanotubes 150–300 s.
+- **One seed (all 8 specimens) takes about 60–75 min** on either machine.
+
+## Pipeline (per specimen)
+
+| step | what | how |
+|---|---|---|
+| 0 | start | α = β = 0, defocus readback 0 |
+| 1 | coarse height | Focus wobbler at 46 kx: image shift between beam tilts ±t, sub-pixel correlation, median over several defocus offsets. Rejected if the spread is > 150 nm. True defocus = height error + readback, so the measured Gaussian-focus readback gives the z move (start errors 16–70 µm → < 0.1 µm). |
+| 2 | search | Detector for each specimen: Hessian blobs (cubes, spheres), dark-mass spots (`find_dark`, Ag prisms), ridge segments (needles), a tube detector (nanotubes). Square-spiral tiling when the field is empty; the candidate is confirmed at 46 kx. Powder: largest compact blob (`pick_big`, the MgO cube rather than Au spheres). |
+| 3 | fine height | Wobbler again, on the object, then recentre. |
+| 4 | zoom | Recentre at each step: 46 → 120 (→ 245) kx. The step uses defocused frames, checked stage calibration, closed-loop centring and a size filter against the previous step. |
+| 5 | zone axis | Nano-beam diffraction (NBD); see below. Ends in imaging mode with the imaging beam. |
+| 6 | focus | Wobbler at 245 kx on the particle → Gaussian focus + Scherzer (−60.7 nm at 300 kV). |
+| 7 | HRTEM | 660 kx frame saved as `.npy`. Any exception in steps 0–6 is caught; an HRTEM frame is always written. |
+
+### NBD set-up
+- Spot-9 beam, condensed to its crossover and centred on the BM-Ceta through a magnification ladder (8.3 → 245 kx).
+- Condenser stigmation runs at 8.3 kx. The beam is then widened to r ≈ 12–15 nm.
+- Dose is measured on the first pattern; the camera length (590 / 460 mm) and the exposure are chosen to keep every
+  frame below the damage and over-exposure limits.
+- Result: camera factor 1.0 in all runs.
+
+### Zone-axis estimators
+- **MgO cubes** (`align_loop` + `est_mgo001`, small cubes / lacey / powder):
+  - Closed loop on the [001] pattern. The lattice origin and in-plane angle come from Friedel pairs.
+  - The tilt off the zone comes from a least-squares fit of the ZOLZ spot intensities (two-beam Pendellösung per
+    reflection, with the thickness as a free parameter).
+  - Broyden-updated tilt Jacobian, trust region.
+  - After every tilt the particle is recentred by phase correlation with a reference frame. This uses no detection,
+    so it cannot jump to a neighbouring object.
+  - Beam-shift search (rings of 12 / 24 nm) when the pattern is poor.
+- **Any crystal** (`align_general` + `nbd_orient`, Au / FeOx / Ag):
+  - Patterns at the start tilt and at +1° in α and in β → joint orientation fit. The candidate lattices,
+    structure factors (Molière f(s)) and Friedel-pair origin are hand-coded.
+  - The nearest reachable zone with |u|,|v|,|w| ≤ 3 is approached directly from the stage angles, in steps of ≤ 4°
+    with a refit after each step.
+  - Safeguards: joint score < 0.8, no zone found, or a final error > 10 mrad → back to the start tilt.
+  - FeOx: only hematite is fitted (the scored crystal is the core). Ag: only ⟨111⟩ zones within 6° of the start
+    (flat prisms).
+- **Particle at the centre after the zone step:**
+  - The beam shift at which the search found the crystal is converted into a stage move (`centre_by_beam_shift`).
+  - There is no detection-based re-centring after the zone step. On busy specimens it jumped to neighbours and lost
+    "found" in several runs.
+
+## Results (seeds 2026 + i, i = position in the specimen list)
+
+_Final run 05:05–05:55, filled in after the run: `python team/final_total.py`._
+
+| specimen | seed | found | θ (mrad) | focus | time (s) | score |
+|---|---|---|---|---|---|---|
+| Au_on_holey_carbon | 2026 | | | | | |
+| MgO_cubes_on_lacey | 2027 | | | | | |
+| MgO_small_cubes | 2028 | | | | | |
+| FeOx_core_shell | 2029 | | | | | |
+| nanotubes_on_lacey | 2030 | | | | | |
+| needles_on_holey | 2031 | | | | | |
+| Ag_nanoprisms | 2032 | | | | | |
+| MgO_Au_ZnO_powder | 2033 | | | | | |
+
+Best single results during development, at these seeds:
+- Au 0.715 (θ 0.8 mrad, 194 s).
+- MgO_small_cubes 0.45 (θ 1.0 mrad).
+- small cubes also reached θ 0.57 mrad, but "found" was lost by a final re-centring that has since been removed.
+
+The twin is not deterministic across runs with the same seed (noise → a different object gets picked). A single run
+is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another particle) once.
+
+## Known weaknesses
+- **Tracking on lacey carbon:** strand edges look like cubes to the blob detector, so zoom centring sometimes follows
+  an edge.
+- **Thick crystals:** the MgO intensity fit is ambiguous for lacey cubes (25 ± 9 nm, beyond the original thickness
+  grid of 6–33 nm). Lacey now uses a 6–60 nm grid, untested at the freeze.
+- **Dense specimens** (Au, powder): the 12–15 nm NBD beam can cover two particles, which gives mixed patterns and a
+  confident but wrong fit.
+- **Ag prisms:** the patterns seem dominated by hBN / support. The fit gives a wrong orientation, so the prism stays
+  at the start tilt.
+- **Needles / nanotubes:** the score needs the midpoint of a 0.15–1.5 µm object within ±23 nm at 660 kx, and there is
+  no zone estimator for ZnO / graphite. We did not attempt these (planned: two-tip midpoint centring).
+- **Wall time:** 200–800 s per specimen (time factor 0.7–0.9), dominated by the NBD beam set-up (~3 min).
