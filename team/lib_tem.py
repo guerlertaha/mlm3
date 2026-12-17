@@ -1263,6 +1263,7 @@ GENERAL_MIN_SCORE = {"FeOx_core_shell": 0.7}
 ZONE_MAT = {"FeOx_core_shell": "Fe2O3_hematite"}   # scored crystal = hematite core (koord 0825)
 ZONE_FAMILY = {"Ag_nanoprisms": ("Ag", (1, 1, 1))}     # flat {111} prisms (koord 0850): only <111>, only if fit material is Ag
 GENERAL_MAX_TILT = {"Ag_nanoprisms": 6.0}               # target farther from the start tilt -> fit is wrong, stay (keep found)
+MGO_COARSE_GENERAL = __import__("os").environ.get("MGO_COARSE", "1") == "1"    # dev (env MGO_COARSE=0: old): MgO samples try align_general first, align_loop ([001] fit) only as fallback
 
 
 def _orient():
@@ -1561,7 +1562,20 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
                               family=ZONE_FAMILY.get(sample), max_tilt=GENERAL_MAX_TILT.get(sample))
     else:
         bs0 = NBD.get("bs")
-        r = align_loop(m, recentre=rc, log=log, cryst=ZONE_CRYSTAL.get(sample, sample), estimator=estimator)
+        r = None
+        if MGO_COARSE_GENERAL and estimator is None:
+            # dev (pc1, 17 Dec): the [001] intensity fit gives wrong estimates far from the zone (bias test, lacey
+            # 2027: 20-85 mrad for truth 5-60). Coarse approach by the joint multi-tilt fit first; the [001] loop
+            # only as a fallback when the joint fit does not reach a zone.
+            try:
+                rg = align_general(m, GENERAL_MATS.get(sample, ["MgO"]), recentre=rc, log=log, min_score=0.8)
+                log("  mgo coarse (general): %s" % rg)
+                if rg.get("uvw") is not None and rg.get("err_mrad") is not None and rg["err_mrad"] <= 3.0:
+                    r = rg; r["coarse"] = "general"
+            except Exception as ex:
+                log("  mgo coarse (general) failed: %r" % (ex,))
+        if r is None:
+            r = align_loop(m, recentre=rc, log=log, cryst=ZONE_CRYSTAL.get(sample, sample), estimator=estimator)
         # nbd_search found the cube under a shifted beam (rings 12/24 nm): the recentring keeps the reference frame,
         # so the cube sits that far off the image centre. small 2028 (run 11): 0.57 mrad but found lost (0.36) when
         # the focus step's 245 kx detection centring jumped. Same fix as the general step (pc2 28eec01).
