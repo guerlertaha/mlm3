@@ -138,12 +138,16 @@ def prepare(p, r_in=12, mask_px=110):
     k = (np.hypot(*np.indices((2 * r_in + 1,) * 2) - r_in) <= r_in).astype(float)
     S = ndi.convolve(th, k, mode="constant")
     noise = 1.4826 * np.median(np.abs(th[rT >= mask_px] - np.median(th[rT >= mask_px]))) + 1e-9
-    thr = max(8 * noise * k.sum() ** 0.5, 0.02 * S.max())
+    disc = float(p[rT < 40].sum())                            # transmitted beam: absolute scale of the spots
+    thr = max(8 * noise * k.sum() ** 0.5, 0.02 * S.max(), 3e-5 * disc)
     pk = (ndi.maximum_filter(S, 2 * r_in + 1) == S) & (S > thr)
     rr, cc = np.nonzero(pk)
     spots = np.column_stack([rr, cc, S[rr, cc]]) if len(rr) else np.zeros((0, 3))
     spots = spots[np.argsort(-spots[:, 2])][:80]
-    return dict(th=th, S=S, T=T, spots=spots, shape=p.shape, mask_px=mask_px, noise=noise)
+    crystal = 1 <= len(spots) <= 40 and spots[0, 2] > 4e-4 * disc   # amorphous / empty: none, or speckle everywhere
+    if not crystal:
+        spots = np.zeros((0, 3))
+    return dict(th=th, S=S, T=T, spots=spots, shape=p.shape, mask_px=mask_px, noise=noise, disc=disc)
 
 
 def lattice_origin(preps, tol=6.0):

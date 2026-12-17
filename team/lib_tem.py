@@ -1245,7 +1245,7 @@ def pick_zone(Rs, M, ab_now, limit=TILT_LIMIT_DEG, prefer=None):
     return best
 
 
-def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=3, log=print):
+def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=2, log=print):
     """Beam-shift search for a crystal under the NBD beam (any material): rings around the stored position, first
     ring with a pattern of >= min_spots spots; the strongest (sum of spot sums) becomes NBD['bs']. Returns the
     prepared pattern (nbd_orient.prepare) or None."""
@@ -1273,7 +1273,7 @@ def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=3, l
     return None if best is None else (best[2], best[3])
 
 
-def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol_mrad=1.5, min_spots=3, max_step=4.0):
+def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol_mrad=1.5, min_spots=2, max_step=4.0):
     """Zone-axis alignment for any crystal (nbd_orient): patterns at the start tilt and at +d_test in alpha and in
     beta -> joint orientation (crystal -> specimen) -> nearest reachable zone, approached directly (stage angles from
     the orientation) -> pattern there, joint fit again, until the remaining move is < tol_mrad. A pattern without
@@ -1317,6 +1317,12 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         if len(obs) < 2:
             log("  general: fewer than 2 patterns with a crystal, stop"); return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
         r = fit(); M = O.material(r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
+        if r["score"] < 0.8:
+            log("  general: joint score %.2f < 0.8 (no reliable crystal fit), stop at the start tilt" % r["score"])
+            tilt_abs(m, a0, b0)
+            if recentre is not None:
+                recentre()
+            return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None, score=r["score"], mat=r["mat"])
         for it in range(max_iter):
             z = pick_zone(r["Rs"], M, ab, prefer=zone)
             if z is None and zone is not None:
@@ -1335,6 +1341,12 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 dab = dab * max_step / ln
             ab = (ab[0] + float(dab[0]), ab[1] + float(dab[1])); take(*ab)
             r = fit(prior=r["Rs"]); M = O.material(r["mat"])
+            bad = [k for k, sc in enumerate(r["per"]) if sc < 0.8]
+            if bad and len(obs) - len(bad) >= 2:            # a pattern of another particle / carbon: drop, refit
+                log("  general: dropping patterns %s (scores %s)" % (bad, [round(r["per"][k], 2) for k in bad]))
+                for k in reversed(bad):
+                    obs.pop(k)
+                r = fit(prior=r["Rs"]); M = O.material(r["mat"])
         uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
         err = float(np.hypot(*e))
     finally:
