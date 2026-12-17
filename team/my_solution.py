@@ -163,7 +163,8 @@ def _approach(m, sample, steps):
         if not steps["zoom"] and sample in ZONE_SAMPLES:
             # lacey 2027 (runs 7, 9): the tracking loses the cube among strand edges now and then; one more try from
             # a fresh 46 kx search costs ~1-2 min (time factor ~0.95) against a sure miss
-            log("zoom failed: searching again")
+            log("zoom failed: searching again one 46 kx field to the side")
+            L.move_rel(m, dx=0.8 * 512 * L._last_px.get(46000, 2.5e-9))    # fresh candidates (koord)
             p2 = L.overview_search(m, log=log)
             if p2 is not None:
                 pick = p2
