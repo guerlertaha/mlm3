@@ -23,7 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lib_tem as L                                           # noqa: E402
-from autoscript_tem_microscope_client.enumerations import CameraType   # noqa: E402
+from autoscript_tem_microscope_client.enumerations import CameraType, ProjectorMode   # noqa: E402
 
 HRTEM_MAG, HRTEM_N, HRTEM_T = 660_000, 1024, 0.5
 
@@ -69,6 +69,11 @@ def zone_axis(m, sample):
 
 
 def save_hrtem(m, sample, out_dir, tag="hrtem"):
+    try:
+        if m.optics.projector_mode != ProjectorMode.IMAGING:     # the scored frame must be an image (pc2 review)
+            m.optics.projector_mode = ProjectorMode.IMAGING
+    except Exception as ex:
+        log("projector mode check failed:", repr(ex))
     L.set_mag(m, HRTEM_MAG)
     img = m.acquisition.acquire_camera_image(CameraType.BM_CETA, HRTEM_N, HRTEM_T)
     a, b = (math.degrees(v) for v in (m.specimen.stage.position.a, m.specimen.stage.position.b))
@@ -79,11 +84,31 @@ def save_hrtem(m, sample, out_dir, tag="hrtem"):
 
 def run(m, sample, out_dir):
     _T0[0] = time.time()
-    L.SAMPLE = sample; L._CAL.clear(); L._last_px.clear()
+    L.SAMPLE = sample; L._CAL.clear(); L._last_px.clear(); L.NBD.clear()   # no state from the last sample
     f = m.optics.focusing.tem
     f.defocus = 0.0
     steps = {}
 
+    pick = None
+    try:
+        pick = _approach(m, sample, steps)
+    except Exception as ex:                    # an unexpected error must not cost the sample (harness gives 0)
+        log("approach failed:", repr(ex))
+    try:
+        _focus(m, sample, steps, pick)
+    except Exception as ex:
+        log("focus failed:", repr(ex))
+        try:
+            f.defocus = L.SCHERZER_NM * 1e-9
+        except Exception:
+            pass
+    # 7. HRTEM
+    path = save_hrtem(m, sample, out_dir)
+    log("saved", path)
+    return {"images": [path], "steps": steps}
+
+
+def _approach(m, sample, steps):
     # 0. alpha = beta = 0 first (NBD's start Jacobian; search and height are simpler untilted)
     L.tilt_abs(m, 0.0, 0.0)
 
@@ -143,7 +168,11 @@ def run(m, sample, out_dir):
                 except Exception:
                     pass
         log("zone axis:", steps.get("zone_axis"))
+    return pick
 
+
+def _focus(m, sample, steps, pick):
+    f = m.optics.focusing.tem
     # 6. focus to Scherzer on the particle (or whatever is in the field)
     r = None
     for attempt in range(2):
@@ -159,8 +188,3 @@ def run(m, sample, out_dir):
         f.defocus = L.SCHERZER_NM * 1e-9                      # height already ~right from step 1/3
     steps["focus"] = r is not None
     log("focus: readback %.0f nm" % (f.defocus * 1e9))
-
-    # 7. HRTEM
-    path = save_hrtem(m, sample, out_dir)
-    log("saved", path)
-    return {"images": [path], "steps": steps}

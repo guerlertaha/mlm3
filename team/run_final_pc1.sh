@@ -1,8 +1,9 @@
 #!/bin/bash
 # pc1 half of the final run (seed = 2026 + index in SAMPLES): most valuable first. Each sample: own UTF-8 log, push.
-PY=/c/Users/mikai/mlm3/venv/Scripts/python.exe
-CH=/c/Users/mikai/mlm3/MLM3_Challenges
-TEAM=/c/Users/mikai/mlm3/mlm3-team
+# Run from Git Bash. PY: python of the venv with the AutoScript client (default: python on PATH).
+TEAM=$(cd "$(dirname "$0")/.." && pwd)
+CH=$(cd "$TEAM/../MLM3_Challenges" && pwd)
+PY=${PY:-python}
 cd "$CH" || exit 1
 $PY -W ignore -c "
 from mlm3 import edmore; edmore.setup()
@@ -13,8 +14,10 @@ for spec in "MgO_small_cubes 2028" "MgO_cubes_on_lacey 2027" "MgO_Au_ZnO_powder 
   set -- $spec
   log=$TEAM/team/results/final_$1.log
   echo "=== $1 seed $2  $(date +%H:%M:%S)"
-  $PY -u -W ignore -m mlm3.zone_axis ../mlm3-team/team/my_solution.py --samples $1 --seed $2 --out zone_axis_runs_final > "$log" 2>&1
+  $PY -u -W ignore -m mlm3.zone_axis "$TEAM/team/my_solution.py" --samples $1 --seed $2 --out zone_axis_runs_final > "$log" 2>&1
   grep -E '^\{"sa' "$log" | cut -c1-260
-  (cd "$TEAM" && git add "team/results/final_$1.log" && git commit -qm "pc1: final $1 seed $2" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git pull --rebase -q && git push -q) 2>&1 | tail -1
+  (cd "$TEAM" && git add "team/results/final_$1.log" && git commit -qm "pc1: final $1 seed $2" \
+     -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git pull --rebase --autostash -q && git push -q) \
+     || echo "PUSH FAILED $1"
 done
 echo "=== done $(date +%H:%M:%S)"
