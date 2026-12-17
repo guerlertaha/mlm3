@@ -1538,8 +1538,9 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
         # nbd_search found the cube under a shifted beam (rings 12/24 nm): the recentring keeps the reference frame,
         # so the cube sits that far off the image centre. small 2028 (run 11): 0.57 mrad but found lost (0.36) when
         # the focus step's 245 kx detection centring jumped. Same fix as the general step (pc2 28eec01).
-        if r.get("err_mrad") is not None and r["err_mrad"] < 10.0 and bs0 is not None \
-                and NBD.get("bs") is not None and NBD.get("J") is not None:
+        # also when the loop did not converge: the search offset is where the crystal is, and found counts any
+        # crystal nearest the centre; no re-detection follows anymore (koord 145012a). > 60 nm: skipped inside.
+        if bs0 is not None and NBD.get("bs") is not None and NBD.get("J") is not None:
             try:
                 centre_by_beam_shift(m, bs0, log=log); r["centred_by_bs"] = True
             except Exception as ex:
