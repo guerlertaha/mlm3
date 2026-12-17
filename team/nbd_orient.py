@@ -38,7 +38,7 @@ CRYSTALS = {
     "Au": dict(kind="cubic", a=4.078, atoms=[("Au", p) for p in _FCC]),
     "Ag": dict(kind="cubic", a=4.086, atoms=[("Ag", p) for p in _FCC]),
     "MgO": dict(kind="cubic", a=4.212, atoms=[("Mg", p) for p in _FCC] + [("O", tuple(np.add(p, .5) % 1)) for p in _FCC]),
-    "FeO": dict(kind="cubic", a=4.332, atoms=[("Fe", p) for p in _FCC] + [("O", tuple(np.add(p, .5) % 1)) for p in _FCC]),
+    "FeO": dict(kind="cubic", a=4.307, atoms=[("Fe", p) for p in _FCC] + [("O", tuple(np.add(p, .5) % 1)) for p in _FCC]),
     "ZnO": dict(kind="hex", a=3.250, c=5.207, atoms=[("Zn", (1 / 3, 2 / 3, 0)), ("Zn", (2 / 3, 1 / 3, .5)),
                                                     ("O", (1 / 3, 2 / 3, .382)), ("O", (2 / 3, 1 / 3, .882))]),
     "graphite": dict(kind="hex", a=2.464, c=6.711, atoms=[("C", (0, 0, .25)), ("C", (0, 0, .75)),
