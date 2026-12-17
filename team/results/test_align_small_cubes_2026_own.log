@@ -1,0 +1,56 @@
+      [truth] misorientation 59.5 mrad [0, 0, -1]
+      [truth] after calibration + centre_on: nearest cubes (dist, size nm): [(22.0, 16.5), (523.0, 14.4), (616.3, 12.1)]
+seed 2026: cube 16.5 nm, at (0,0): 59.5 mrad [0, 0, -1]
+  nbd dose: 1.11e+04 e/px/s at 590 mm -> CL 460 mm, 1.83e+04 e/px/s
+  zone 1: alpha 0.00 beta 0.00: tilt off the zone 41.3 mrad (y [-39.3  13. ], tau [ 4.8 -4. ], res 0.185, psi 8.5 deg)
+  zone: poor fit (1 in a row)
+      [truth] misorientation 59.5 mrad [0, 0, -1], cube off centre 25.0 nm
+    search r 12 nm #0: res 0.055, psi 59.0 deg, |y| 46.6
+    search r 12 nm #1: res 0.234, psi 2.0 deg, |y| 55.0
+    search r 12 nm #2: res 0.209, psi 1.5 deg, |y| 51.1
+    search r 12 nm #3: res 0.194, psi 86.0 deg, |y| 58.0
+    search r 12 nm #4: res 0.123, psi 77.5 deg, |y| 24.8
+    search r 12 nm #5: res 0.010, psi 58.5 deg, |y| 31.8
+  nbd search: res 0.010 at beam shift Point(x=-3.0183092e-08, y=1.4341527e-06)
+  zone 2: alpha 0.00 beta 0.00: tilt off the zone 31.6 mrad (y [ -3.1 -31.5], tau [1.6 1.5], res 0.009, psi 58.5 deg)
+      [truth] misorientation 36.2 mrad [0, 0, -1], cube off centre 33.3 nm
+  zone 3: alpha 1.35 beta -0.13: tilt off the zone 88.8 mrad (y [-24.1 -85.5], tau [1.6 1.5], res 0.198, psi 58.5 deg)
+  zone: poor fit (1 in a row)
+      [truth] misorientation 36.2 mrad [0, 0, -1], cube off centre 25.1 nm
+    search r 12 nm #0: res 0.013, psi 59.0 deg, |y| 34.8
+    search r 12 nm #1: res 0.220, psi 40.0 deg, |y| 24.1
+    search r 12 nm #2: res 0.201, psi 1.5 deg, |y| 42.6
+    search r 12 nm #3: res 0.174, psi 51.5 deg, |y| 71.1
+    search r 12 nm #4: res 0.200, psi 50.5 deg, |y| 41.2
+    search r 12 nm #5: res 0.012, psi 59.0 deg, |y| 34.8
+  nbd search: res 0.012 at beam shift Point(x=-2.4210285e-08, y=1.4445431e-06)
+  zone 4: alpha 1.35 beta -0.13: tilt off the zone 33.1 mrad (y [  2.9 -33. ], tau [1.6 1.5], res 0.016, psi 58.5 deg)
+  zone: innovation 25.4 mrad: pattern again
+  zone 5: alpha 1.35 beta -0.13: tilt off the zone 33.1 mrad (y [  2.9 -33. ], tau [1.6 1.5], res 0.017, psi 58.5 deg)
+  zone: worse (31.6 -> 33.1 mrad): back, trust region 1.50 deg
+      [truth] misorientation 60.9 mrad [0, 0, -1], cube off centre 22.5 nm
+      [truth] misorientation 36.2 mrad [0, 0, -1], cube off centre 21.2 nm
+  zone 6: alpha 1.35 beta -0.13: tilt off the zone 33.1 mrad (y [  2.9 -33. ], tau [1.6 1.5], res 0.018, psi 58.5 deg)
+  zone: innovation 25.4 mrad: pattern again
+  zone 7: alpha 1.35 beta -0.13: tilt off the zone 33.1 mrad (y [  2.9 -33. ], tau [1.6 1.5], res 0.019, psi 58.5 deg)
+  zone: worse (31.6 -> 33.1 mrad): back, trust region 0.75 deg
+      [truth] misorientation 60.5 mrad [0, 0, -1], cube off centre 26.1 nm
+      [truth] misorientation 46.6 mrad [0, 0, -1], cube off centre 28.2 nm
+  zone 8: alpha 0.75 beta -0.07: tilt off the zone 43.6 mrad (y [  2.9 -43.5], tau [1.6 1.5], res 0.004, psi 58.5 deg)
+  zone: innovation 25.5 mrad: pattern again
+  zone 9: alpha 0.75 beta -0.07: tilt off the zone 43.6 mrad (y [  2.9 -43.5], tau [1.6 1.5], res 0.003, psi 58.5 deg)
+  zone: worse (31.6 -> 43.6 mrad): back, trust region 0.38 deg
+      [truth] misorientation 60.1 mrad [0, 0, -1], cube off centre 34.2 nm
+      [truth] misorientation 53.1 mrad [0, 0, -1], cube off centre 36.3 nm
+  zone 10: alpha 0.37 beta -0.04: tilt off the zone 35.2 mrad (y [-22.6  27. ], tau [1.6 1.5], res 0.121, psi 58.5 deg)
+  zone: poor fit (1 in a row)
+      [truth] misorientation 53.1 mrad [0, 0, -1], cube off centre 19.2 nm
+    search r 12 nm #0: res 0.004, psi 59.0 deg, |y| 90.6
+    search r 12 nm #1: res 0.003, psi 58.5 deg, |y| 42.1
+    search r 12 nm #2: res 0.002, psi 58.5 deg, |y| 60.1
+    search r 12 nm #3: res 0.185, psi 11.5 deg, |y| 30.2
+    search r 12 nm #4: res 0.162, psi 86.5 deg, |y| 31.5
+    search r 12 nm #5: res 0.175, psi 78.0 deg, |y| 21.7
+  nbd search: res 0.002 at beam shift Point(x=-3.0183092e-08, y=1.4341527e-06)
+      [truth] misorientation 60.1 mrad [0, 0, -1], cube off centre 26.1 nm
+seed 2026 RESULT: true misorientation 60.1 mrad [0, 0, -1] (estimate 31.6), 10 patterns, align 103 s, total 163 s; camera over 0 damage 0

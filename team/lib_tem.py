@@ -1038,7 +1038,7 @@ def est_mgo001(pat, pxi, pats):
     mpp = pxi * LAM_NM * 1e3
     tau = np.array([off[1] * mpp, -off[0] * mpp])
     f = dict(NF.analyse(pat, pxi, off, psi))
-    f["tau"] = tau; f["e"] = f["v"] * 1e3 - tau
+    f["tau"] = tau; f["e"] = f["v"] * 1e3 - tau; f["psi"] = float(psi)
     return f
 
 ZONE_ESTIMATOR = {}          # crystal name -> estimator(pat, pxi, pats) (see est_mgo001); MgO is the default
@@ -1062,6 +1062,8 @@ def nbd_search(m, est, rings=((12.0, 6), (24.0, 8)), log=print):
             NBD["bs"] = Point(b0.x + float(db[0]), b0.y + float(db[1]))
             pat, pxi = nbd_pattern(m, log=log)
             f = est(pat, pxi, [pat]); f.setdefault("res", 0.0)
+            if NBD.get("verbose") != 0:
+                log("    search r %.0f nm #%d: res %.3f, psi %.1f deg, |y| %.1f" % (r_nm, j, f["res"], math.degrees(f.get("psi", np.nan)), np.hypot(*f["e"])))
             if f["res"] <= 0.05 and (best is None or f["res"] < best[1]["res"]):
                 best = (NBD["bs"], f, pat)
         if best is not None:
@@ -1102,8 +1104,8 @@ def align_loop(m, recentre=None, max_iter=10, log=print, cryst="MgO", estimator=
         f = est(pat, pxi, pats)
         y = np.asarray(f["e"], float); f.setdefault("res", 0.0)
         tau = np.asarray(f.get("tau", (np.nan, np.nan)))
-        log("  zone %d: alpha %.2f beta %.2f: tilt off the zone %.1f mrad (y %s, tau %s, res %.3f)" % (
-            n, ab[0], ab[1], np.hypot(*y), np.round(y, 1), np.round(tau, 1), f["res"]))
+        log("  zone %d: alpha %.2f beta %.2f: tilt off the zone %.1f mrad (y %s, tau %s, res %.3f, psi %.1f deg)" % (
+            n, ab[0], ab[1], np.hypot(*y), np.round(y, 1), np.round(tau, 1), f["res"], math.degrees(f.get("psi", np.nan))))
         if f["res"] > 0.05:
             pats.pop()
             return None
