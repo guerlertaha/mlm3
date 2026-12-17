@@ -411,7 +411,8 @@ def overview_search(m, sample=None, max_tiles=None, n_cand=3, log=print):
         im, px = search_shot(m, mag, defocus_um=dfu, t=t); _last_px[round(mag)] = px
         ps = find_objects(im, px, sample)
         if ps:
-            pick = pick_particle(ps) if mag >= 46000 and "isolated" in ps[0] else max(ps, key=lambda p: p["strength"])
+            pick = PICK.get(sample, pick_particle)(ps) if mag >= 46000 and "isolated" in ps[0] \
+                else max(ps, key=lambda p: p["strength"])
             log("  overview %d x tile %d: %d objects, pick at %.0f px from centre" % (mag, i, len(ps), pick["r_px"]))
             break
         log("  overview %d x tile %d: nothing" % (mag, i))
@@ -443,6 +444,7 @@ def overview_search(m, sample=None, max_tiles=None, n_cand=3, log=print):
         return dict(first[2], confirmed=False)
     return None
 _last_px = {}
+PICK = {}          # sample -> pick function (filled after pick_big)
 
 def search_shot(m, mag=46000, defocus_um=-8.0, n=512, t=1.0):
     """Frame for particle search with the objective deliberately defocused (strong Fresnel contrast)."""
@@ -501,6 +503,14 @@ def scaled_matrix(mag, px=None):
         return None
     return _CAL[k] * (px / _PX[round(k)])
 
+def pick_big(ps, d_min=18.0):
+    """Powder (MgO cubes ~20-43 nm, Au spheres ~9 nm, ZnO rods ~14 nm wide): the largest compact blob among the
+    nearer half, isolated ones first. The MgO cubes lie flat, [001] within a few degrees, like MgO_small_cubes."""
+    big = [p for p in ps if p.get("d_nm", 0) >= d_min] or ps
+    iso = [p for p in big if p.get("isolated")] or big
+    near = sorted(iso, key=lambda p: p["r_px"])[:max(1, (len(iso) + 1) // 2)]
+    return max(near, key=lambda p: (p.get("d_nm", 0), p["strength"]))
+
 def pick_particle(ps):
     """Isolated blob, strongest first among the nearer half (strand edges are weaker than cubes)."""
     iso = [p for p in ps if p["isolated"]] or ps
@@ -508,6 +518,8 @@ def pick_particle(ps):
         return None
     near = sorted(iso, key=lambda p: p["r_px"])[:max(1, (len(iso) + 1) // 2)]
     return max(near, key=lambda p: p["strength"])
+
+PICK["MgO_Au_ZnO_powder"] = pick_big
 
 def _similar(p, ref):
     """Same object? Size within x2.2, and for segments the direction within 30 deg."""
@@ -596,11 +608,10 @@ def calibrate_checked(m, mag, defocus_um, t=1.0, tries=2, log=print):
 
 ZOOM = ((46000, -8.0, 2.0), (120000, -3.0, 1.0), (245000, -2.0, 2.0), (410000, -1.0, 2.0))
 
-def zoom_and_centre(m, zoom=ZOOM, log=print):
+def zoom_and_centre(m, zoom=ZOOM, log=print, ref=None):
     """Recentre at each magnification step: the picture jumps between magnifications (projector/image shift),
     so the particle centred at 46 kx can sit ~100 nm off at 120 kx. Each step: defocused frame, blob nearest
-    the centre, checked calibration, closed-loop centring."""
-    ref = None
+    the centre, checked calibration, closed-loop centring. ref: the picked object (size filter at the first step)."""
     for mag, dfu, t in zoom:
         im, px = search_shot(m, mag, defocus_um=dfu, t=t); _PX[round(mag)] = px
         ps = find_objects(im, px)
@@ -1207,7 +1218,7 @@ def recentre_ref(m, ref, it=3, tol_px=2.0, log=print):
     return float(np.hypot(*sft))
 
 
-ZONE_CRYSTAL = {"MgO_small_cubes": "MgO", "MgO_cubes_on_lacey": "MgO"}     # [001] of rock salt: the loop knows these
+ZONE_CRYSTAL = {"MgO_small_cubes": "MgO", "MgO_cubes_on_lacey": "MgO", "MgO_Au_ZnO_powder": "MgO"}     # [001] of rock salt: the loop knows these
 # general estimator (nbd_orient, pc2): candidate materials of the particle a sample's search may pick
 GENERAL_MATS = {"Au_on_holey_carbon": ["Au"], "FeOx_core_shell": ["Fe2O3_hematite", "FeO"], "Ag_nanoprisms": ["Ag", "hBN"],
                 "needles_on_holey": ["ZnO"], "nanotubes_on_lacey": ["graphite"], "MgO_Au_ZnO_powder": ["MgO", "Au", "ZnO"]}

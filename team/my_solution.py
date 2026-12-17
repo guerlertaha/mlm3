@@ -49,7 +49,7 @@ ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0
                   "Ag_nanoprisms": ((46000, -8.0, 2.0), (120000, -6.0, 2.0), (245000, -4.0, 2.0), (410000, -2.0, 2.0))}   # thin prisms
 
 
-ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey"}       # align_zone_axis fits rock-salt [001] (pc2)
+ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey", "MgO_Au_ZnO_powder"}       # align_zone_axis fits rock-salt [001] (pc2)
 GENERAL_SAMPLES = {"Au_on_holey_carbon", "FeOx_core_shell", "Ag_nanoprisms"}   # align_general (pc2, nbd_orient)
 
 
@@ -108,6 +108,8 @@ def run(m, sample, out_dir):
             im, px = L.search_shot(m, 46000, defocus_um=-8.0, t=1.0)
             ps = L.find_objects(im, px)
             if ps:
+                if sample == "MgO_Au_ZnO_powder":      # stay on the MgO cube, not a neighbouring Au sphere
+                    ps = [p for p in ps if p.get("d_nm", 0) >= 18.0] or ps
                 near = min(ps, key=lambda p: p["r_px"])
                 L.centre_on(m, 46000, near, defocus_um=-8.0, t=1.0, log=log)
         steps["height_fine"] = True
@@ -117,7 +119,8 @@ def run(m, sample, out_dir):
         if sample in ZONE_SAMPLES:
             # only to 120 kx: a smaller jump into align_zone_axis' 245 kx centring (46 -> 245 kx jumped ~100 px
             # on lacey and the tracking lost the cube among the strand edges)
-            steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:2], log=log)
+            steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:2], log=log,
+                                              ref=pick if sample == "MgO_Au_ZnO_powder" else None)
         else:
             steps["zoom"] = L.zoom_and_centre(m, zoom=ZOOM_BY_SAMPLE.get(sample, L.ZOOM), log=log)
         log("zoom:", steps["zoom"])
