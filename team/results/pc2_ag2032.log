@@ -1,0 +1,65 @@
+/Users/erkin/hackathon/MLM3_Challenges/mlm3/zone_axis.py:95: DeprecationWarning: The function 'unblank' is deprecated and will be removed in version 1.21
+  m.optics.unblank()
+[my_solution    20 s]   wobbler 46000 x: focus at readback -14492 nm (spread 33 nm, 8 points)
+[my_solution    20 s] height (coarse): True
+[my_solution    24 s]   overview 8300 x tile 0: 114 objects, pick at 80 px from centre
+[my_solution    31 s]   centre 8300 x it 0: offset 25.9 px (gain 1.00)
+[my_solution    33 s]   centre 8300 x it 1: offset 1.6 px (gain 1.00)
+[my_solution    39 s]   centre 46000 x it 0: offset 13.5 px (gain 1.00)
+[my_solution    41 s]   centre 46000 x it 1: offset 0.7 px (gain 1.00)
+[my_solution    41 s] search: {'r_px': 92.04618405995981, 'confirmed': True}
+[my_solution    54 s]   wobbler 46000 x: focus at readback +87 nm (spread 80 nm, 8 points)
+[my_solution    56 s]   centre 46000 x it 0: offset 4.3 px (gain 0.50)
+[my_solution    58 s]   centre 46000 x it 1: offset 4.7 px (gain 0.50)
+[my_solution    59 s]   centre 46000 x it 2: offset 1.6 px (gain 0.50)
+[my_solution    60 s]   zoom 46000 x: centred True
+[my_solution    61 s]   zoom 120000 x: centred True
+[my_solution    67 s]   centre 245000 x it 0: offset 13.0 px (gain 1.00)
+[my_solution    70 s]   centre 245000 x it 1: object not found near the expected place
+[my_solution    70 s]   zoom 245000 x: centred True
+[my_solution    74 s]   zoom 410000 x: no blob
+[my_solution    74 s] zoom: False
+[my_solution    80 s]   centre 245000 x it 0: offset 20.7 px (gain 1.00)
+[my_solution    83 s]   centre 245000 x it 1: offset 1.6 px (gain 1.00)
+[my_solution    95 s]   nbd beam 8300 x I 0.5600: r 2081 nm, off 24.3 px, current 3.09e+08 e/s
+[my_solution   105 s]   condenser stig round 0: |e| 0.971 -> 0.758, step (+0.493, -0.630), g 1.000
+[my_solution   106 s]   condenser stig round 1: |e| 0.758 -> 0.756, step (-0.307, +0.506), g 1.000
+[my_solution   107 s]   condenser stig round 2: |e| 0.756 -> 0.297, step (+0.115, -0.160), g 0.500
+[my_solution   108 s]   condenser stig round 3: |e| 0.297 -> 0.193, step (+0.019, -0.030), g 0.250
+[my_solution   109 s]   condenser stig round 4: |e| 0.193 -> 0.136, step (+0.011, -0.016), g 0.250
+[my_solution   110 s]   condenser stig round 5: |e| 0.136 -> 0.099, step (+0.006, -0.011), g 0.250
+[my_solution   111 s]   condenser stig: |e| 0.099
+[my_solution   117 s]   nbd beam 21500 x I 0.4962: r 459 nm, off 1.2 px, current 3.09e+08 e/s
+[my_solution   123 s]   nbd beam 46000 x I 0.4851: r 169 nm, off 1.9 px, current 3.07e+08 e/s
+[my_solution   129 s]   nbd beam 120000 x I 0.4816: r 73 nm, off 1.1 px, current 2.98e+08 e/s
+[my_solution   136 s]   nbd beam 245000 x I 0.4801: r 25 nm, off 0.0 px, current 2.93e+08 e/s
+[my_solution   140 s]   nbd beam: I 0.4798, r 14.9 nm, centred to 0.3 px at 245000 x
+[my_solution   147 s]   nbd dose: 9.72e+03 e/px/s at 590 mm -> CL 460 mm, 1.6e+04 e/px/s
+[my_solution   148 s]   general: 1 spots at (-0.03, -0.03): spot search
+[my_solution   189 s]   nbd spot search: nothing within 32 nm
+[my_solution   190 s]   general: pattern 1 at (-0.03, -0.03): 1 spots
+[my_solution   203 s]   general: pattern 2 at (0.97, -0.03): 5 spots
+[my_solution   218 s]   general: pattern 3 at (-0.03, 0.97): 2 spots
+[my_solution   236 s]   general 0: hBN score 0.869 t 22 per [0.85 0.93] off [0. 0.]: zone [3, 2, 1] at (-1.76, 1.21), 30.5 mrad from (-0.03, 0.97)
+[my_solution   248 s]   general: pattern 4 at (-1.76, 1.21): 4 spots
+[my_solution   270 s]   general 1: Ag score 0.846 t 10 per [0.85 0.81 0.85] off [0. 0.]: zone [0, 1, 2] at (0.28, 1.44), 35.9 mrad from (-1.76, 1.21)
+[my_solution   283 s]   general: pattern 5 at (0.28, 1.44): 6 spots
+[my_solution   300 s]   general 2: Ag score 0.827 t 22 per [0.81 0.82 0.8  0.87] off [0. 0.]: zone [0, 1, 2] at (0.37, 1.70), 4.7 mrad from (0.28, 1.44)
+[my_solution   313 s]   general: pattern 6 at (0.37, 1.70): 6 spots
+[my_solution   332 s]   general 3: Ag score 0.819 t 22 per [0.79 0.8  0.78 0.83 0.86] off [0. 0.]: zone [0, 1, 2] at (0.13, 1.97), 6.4 mrad from (0.37, 1.70)
+[my_solution   344 s]   general: pattern 7 at (0.13, 1.97): 5 spots
+[my_solution   365 s]   general: dropping patterns [3] (scores [0.74])
+[my_solution   385 s]   general 4: Ag score 0.839 t 22 per [0.8  0.82 0.79 0.89 0.87] off [0. 0.]: zone [3, 1, 0] at (-3.46, 3.87), 71.0 mrad from (0.13, 1.97)
+[my_solution   400 s]   general: pattern 8 at (-3.41, 3.84): 2 spots
+[my_solution   421 s]   general: dropping patterns [5] (scores [0.63])
+[my_solution   438 s]   general 5: Ag score 0.839 t 22 per [0.8  0.81 0.78 0.9  0.88] off [0. 0.]: zone [2, 3, 0] at (-6.02, 5.21), 51.4 mrad from (-3.41, 3.84)
+[my_solution   452 s]   general: pattern 9 at (-6.02, 5.21): 0 spots
+[my_solution   471 s]   general 6: Ag score 0.839 t 22 per [0.8  0.81 0.78 0.9  0.88] off [0. 0.]: zone [2, 3, 0] at (-6.02, 5.21), 0.0 mrad from (-6.02, 5.21)
+[my_solution   472 s]   zone axis: {'alpha': -6.023001113351845, 'beta': 5.208351596854645, 'uvw': [2, 3, 0], 'err_mrad': 0.0, 'n': 9, 'score': np.float64(0.839477321120315), 'mat': 'Ag', 'seconds': 398.19655203819275}
+[my_solution   472 s] zone axis: {'alpha': -6.023001113351845, 'beta': 5.208351596854645, 'uvw': [2, 3, 0], 'err_mrad': 0.0, 'n': 9, 'score': np.float64(0.839477321120315), 'mat': 'Ag', 'seconds': 398.19655203819275}
+[my_solution   510 s]   wobbler 245000 x: focus at readback +1 nm (spread 4 nm, 8 points)
+[my_solution   511 s] focus: readback -60 nm
+[my_solution   607 s] saved zone_axis_runs/Ag_nanoprisms/Ag_nanoprisms_hrtem_a-6.09_b5.21_1797475507.npy
+{"sample": "Ag_nanoprisms", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": -6.0872767124379, "beta_deg": 5.208351596854645, "n_images": 1, "defocus_error_nm": 19.9, "focus": 0.801, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 607.2, "score": 0.0, "eucentric_error_start_um": 14.427078992534213, "error": null, "eucentric_error_end_um": 0.022341277438265195}
+
+score 0.0000
