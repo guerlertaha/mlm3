@@ -119,8 +119,13 @@ def run(m, sample, out_dir):
         if sample in ZONE_SAMPLES:
             # only to 120 kx: a smaller jump into align_zone_axis' 245 kx centring (46 -> 245 kx jumped ~100 px
             # on lacey and the tracking lost the cube among the strand edges)
-            steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:2], log=log,
-                                              ref=pick if sample == "MgO_Au_ZnO_powder" else None)
+            if sample == "MgO_cubes_on_lacey":
+                # lacey 2027 (run 7): centred at 120 kx, then align_zone_axis' own 120 -> 245 kx jump (82 px) lost the
+                # cube among strand edges; zoom_and_centre tracks with the size filter (ref) through 245 kx instead
+                steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:3], log=log, ref=pick)
+            else:
+                steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:2], log=log,
+                                                  ref=pick if sample == "MgO_Au_ZnO_powder" else None)
         else:
             steps["zoom"] = L.zoom_and_centre(m, zoom=ZOOM_BY_SAMPLE.get(sample, L.ZOOM), log=log)
         log("zoom:", steps["zoom"])
