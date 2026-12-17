@@ -1373,6 +1373,12 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         fit.mat = best["mat"]
         return best
     fit.off = None; fit.mat = None; GEN_LAST.clear(); take.search_failed = False
+    def bs_centre():                                       # crystal found by a beam-shift search: centre it (koord 0955)
+        if bs_start is not None and NBD.get("bs") is not None and NBD.get("J") is not None:
+            try:
+                centre_by_beam_shift(m, bs_start, log=log)
+            except Exception as ex:
+                log("  general: beam-shift centring failed: %r" % (ex,))
     bs_start = NBD.get("bs")
     p = m.specimen.stage.position; a0, b0 = math.degrees(p.a), math.degrees(p.b)
     t_end = time.time() + time_budget
@@ -1383,6 +1389,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             tilt_abs(m, a0, b0)
             if recentre is not None:
                 recentre()
+            bs_centre()
             return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
         r = fit(); M = O.material(zone_mat or r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
         if r["score"] < min_score:
@@ -1390,6 +1397,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             tilt_abs(m, a0, b0)
             if recentre is not None:
                 recentre()
+            bs_centre()
             return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None, score=r["score"], mat=r["mat"])
         for it in range(max_iter):
             fam = family[1] if (family is not None and r["mat"] == family[0]) else None
@@ -1433,8 +1441,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             if recentre is not None:
                 recentre()
             zone = None; err = None
-        elif bs_start is not None and NBD.get("bs") is not None and NBD.get("J") is not None:
-            centre_by_beam_shift(m, bs_start, log=log)
+        bs_centre()
     except Exception:
         try:                                               # keep "found": back to the start tilt, recentre
             m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
