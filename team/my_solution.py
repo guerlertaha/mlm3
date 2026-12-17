@@ -94,6 +94,10 @@ def run(m, sample, out_dir):
         pick = _approach(m, sample, steps)
     except Exception as ex:                    # an unexpected error must not cost the sample (harness gives 0)
         log("approach failed:", repr(ex))
+        try:
+            L.imaging_beam(m)                  # never focus / take the HRTEM frame with the NBD beam (koord)
+        except Exception:
+            pass
     try:
         _focus(m, sample, steps, pick)
     except Exception as ex:
