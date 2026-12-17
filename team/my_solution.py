@@ -160,6 +160,16 @@ def _approach(m, sample, steps):
         else:
             steps["zoom"] = L.zoom_and_centre(m, zoom=ZOOM_BY_SAMPLE.get(sample, L.ZOOM), log=log)
         log("zoom:", steps["zoom"])
+        if not steps["zoom"] and sample in ZONE_SAMPLES:
+            # lacey 2027 (runs 7, 9): the tracking loses the cube among strand edges now and then; one more try from
+            # a fresh 46 kx search costs ~1-2 min (time factor ~0.95) against a sure miss
+            log("zoom failed: searching again")
+            p2 = L.overview_search(m, log=log)
+            if p2 is not None:
+                pick = p2
+                steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:3] if sample == "MgO_cubes_on_lacey" else L.ZOOM[:2],
+                                                  log=log, ref=pick if sample != "MgO_small_cubes" else None)
+                log("zoom (2nd):", steps["zoom"])
 
         # 5. zone axis (pc2): as in test_align.py --own (beam set-up, wide beam, closed loop with own recentring)
         if sample in ZONE_SAMPLES or sample in GENERAL_SAMPLES:
