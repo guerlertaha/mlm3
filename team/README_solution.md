@@ -107,6 +107,10 @@ The twin is not deterministic across runs with the same seed (noise → a differ
 is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another particle) once.
 
 ## Known weaknesses
+- **Pixel-to-stage matrix length is unreliable.** The final centring moves the stage by the beam-shift offset through a
+  calibration matrix whose length was off by ×0.2–2.8 in logs (24 nm offset → 68 nm move lost a lacey cube). The last
+  code change keeps the matrix direction and uses the measured length when the ratio leaves 0.67–1.5. It was not live-tested
+  before the final run.
 - **Tracking on lacey carbon:** strand edges look like cubes to the blob detector, so zoom centring sometimes follows
   an edge.
 - **Thick crystals:** the MgO intensity fit is ambiguous for lacey cubes (25 ± 9 nm, beyond the original thickness
