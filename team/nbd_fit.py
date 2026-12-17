@@ -113,9 +113,14 @@ def model(V, Gc, Q, t):
     return np.abs(Q[None, :]) ** 2 * np.abs(np.sin(np.pi * gam * t)) ** 2 / np.abs(gam) ** 2
 
 
+TS = None    # override of the thickness grid (nm); lacey: set from the measured cube size (koord, lib_tem.align_zone_axis)
+
+
 def fit_tilt(I, Gc, Q, span_mrad=90.0, step_mrad=1.5, ts=np.arange(6, 34, 3.0)):
     """Least squares on sqrt intensities, scale free (analytic). Returns v (rad, camera x right / y up), t, residual,
     and the 2nd-best minimum at least 8 mrad away (ambiguity check)."""
+    if TS is not None:
+        ts = TS
     ok = np.isfinite(I)
     y = np.sqrt(np.clip(I[ok], 0, None)); Gc, Q = Gc[ok], Q[ok]
     ax = np.arange(-span_mrad, span_mrad + 1e-9, step_mrad) * 1e-3

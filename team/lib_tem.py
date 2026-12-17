@@ -1140,8 +1140,9 @@ def align_loop(m, recentre=None, max_iter=10, log=print, cryst="MgO", estimator=
         f = est(pat, pxi, pats)
         y = np.asarray(f["e"], float); f.setdefault("res", 0.0)
         tau = np.asarray(f.get("tau", (np.nan, np.nan)))
-        log("  zone %d: alpha %.2f beta %.2f: tilt off the zone %.1f mrad (y %s, tau %s, res %.3f, psi %.1f deg)" % (
-            n, ab[0], ab[1], np.hypot(*y), np.round(y, 1), np.round(tau, 1), f["res"], math.degrees(f.get("psi", np.nan))))
+        log("  zone %d: alpha %.2f beta %.2f: tilt off the zone %.1f mrad (y %s, tau %s, res %.3f, psi %.1f deg, t %s nm)" % (
+            n, ab[0], ab[1], np.hypot(*y), np.round(y, 1), np.round(tau, 1), f["res"], math.degrees(f.get("psi", np.nan)),
+            f.get("t")))
         if f["res"] > 0.05:
             pats.pop()
             return None
@@ -1493,11 +1494,18 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
             calibrate(m, mag, -2.0, t=1.0)
     im, px = search_shot(m, mag, defocus_um=-2.0, t=1.0); _PX[round(mag)] = px
     ps = find_objects(im, px)
+    _nf().TS = None
     if sample == "MgO_Au_ZnO_powder":       # MgO cube, not an Au sphere (~9 nm) next to it (koord, 0705)
         ps = [p for p in ps if p.get("d_nm", 0) >= 18.0] or ps
     if ps:
         c = (im.shape[0] / 2.0, im.shape[1] / 2.0)
         p0 = min(ps, key=lambda p: math.hypot(p["y"] - c[0], p["x"] - c[1]))
+        if sample == "MgO_cubes_on_lacey":
+            # lacey cubes 15-45 nm lie flat (thickness ~ edge), beyond the default grid 6-33 nm: run 9 gave
+            # inconsistent fits (13-101 mrad at one tilt) -> thickness grid around the measured size (koord 488db78)
+            dd = float(p0.get("d_nm") or 30.0)
+            _nf().TS = np.arange(max(6.0, 0.6 * dd), 1.6 * dd + 0.1, 2.0)   # d_nm is quantised (5 scales)
+            log("  thickness grid %.0f-%.0f nm (cube %.0f nm)" % (_nf().TS[0], _nf().TS[-1], dd))
         centre_on(m, mag, p0, defocus_um=-2.0, t=1.0, log=log)
     ref = make_ref(m, mag)
     rc = lambda: recentre_ref(m, ref, log=log)
