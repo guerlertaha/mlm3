@@ -488,7 +488,11 @@ def calibrate(m, mag, defocus_um=-8.0, n=512, t=1.0):
         move_rel_bl(m, dx=dx, dy=dy); im1, _ = search_shot(m, mag, defocus_um, n, t); move_rel_bl(m, dx=-dx, dy=-dy)
         cols.append(xcorr_shift(im1, im0))
     P = np.array(cols).T
-    M = np.diag([step, step]) @ np.linalg.inv(P)
+    if abs(np.linalg.det(P)) < 1.0:                    # featureless field: collinear / zero shifts (no crash)
+        Ms = scaled_matrix(mag)
+        M = Ms if Ms is not None else np.diag([step, step]) @ np.linalg.pinv(P)
+    else:
+        M = np.diag([step, step]) @ np.linalg.inv(P)
     _CAL[round(mag)] = M
     return M
 
@@ -1305,7 +1309,8 @@ def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=2, l
     return None if best is None else (best[2], best[3])
 
 
-def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol_mrad=1.5, min_spots=2, max_step=4.0):
+def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol_mrad=1.5, min_spots=2, max_step=4.0,
+                  time_budget=300.0):
     """Zone-axis alignment for any crystal (nbd_orient): patterns at the start tilt and at +d_test in alpha and in
     beta -> joint orientation (crystal -> specimen) -> nearest reachable zone, approached directly (stage angles from
     the orientation) -> pattern there, joint fit again, until the remaining move is < tol_mrad. A pattern without
@@ -1335,11 +1340,19 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         return P
     def fit(prior=None):
         mpp = pxi_[0] * LAM_NM * 1e3; best = None
-        for mat in mats:
+        for mat in ([fit.mat] if (prior is not None and fit.mat) else mats):     # after the first fit: its material
             r = O.estimate_joint(obs, pxi_[0], mpp, mat, off=fit.off, Rs_prior=prior if mat == fit.mat else None)
             r["mat"] = mat
             if best is None or r["score"] > best["score"]:
                 best = r
+        if prior is not None and best["score"] < 0.8 and len(mats) > 1:       # poor: try all materials again
+            for mat in mats:
+                if mat == fit.mat:
+                    continue
+                r = O.estimate_joint(obs, pxi_[0], mpp, mat, off=fit.off)
+                r["mat"] = mat
+                if r["score"] > best["score"]:
+                    best = r
         if fit.off is None:
             fit.off = best["off"]
         fit.mat = best["mat"]
@@ -1347,6 +1360,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
     fit.off = None; fit.mat = None; GEN_LAST.clear(); take.search_failed = False
     bs_start = NBD.get("bs")
     p = m.specimen.stage.position; a0, b0 = math.degrees(p.a), math.degrees(p.b)
+    t_end = time.time() + time_budget
     try:
         take(a0, b0); take(a0 + d_test, b0); take(a0, b0 + d_test)
         if len(obs) < 2:
@@ -1375,6 +1389,8 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 it, r["mat"], r["score"], r["t"], np.round(r["per"], 2), np.round(r["off"], 1), list(zone), z[1][0], z[1][1], err, ab[0], ab[1]))
             if err < tol_mrad:
                 break
+            if time.time() > t_end:
+                log("  general: time budget %.0f s used up" % time_budget); break
             dab = np.array(z[1]) - np.array(ab); ln = float(np.hypot(*dab))
             if ln > max_step:                              # far zone: steps of max_step deg (particle walk, recentre)
                 dab = dab * max_step / ln

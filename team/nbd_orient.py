@@ -383,13 +383,26 @@ def estimate_joint(obs, pxi, mpp, mat, off=None, Rs_prior=None, n_refine=10, log
         return float(sum(wk * score_R(Sk @ Rs, pk, M, Ck, pxi, t, tau) for wk, Sk, pk, Ck in zip(w, S, P, Cs)))
 
     cands = []
-    if Rs_prior is not None:
-        cands.append(Rs_prior)
+    ts = (4.0, 7.0, 10.0, 15.0, 22.0)
+    if Rs_prior is not None:                               # refine the prior first; coarse search only if it fails
+        bp = None
+        for t in (7.0, 15.0, 22.0):
+            f = lambda r: -jscore(rot_from_vec(r) @ Rs_prior, t)
+            res = minimize(f, np.zeros(3), method="Nelder-Mead",
+                           options=dict(initial_simplex=np.vstack([np.zeros(3), np.eye(3) * 0.01]), xatol=2e-4, fatol=1e-4, maxiter=400))
+            if bp is None or -res.fun > bp[0]:
+                bp = (-res.fun, rot_from_vec(res.x) @ Rs_prior, t)
+        if bp[0] >= 0.85:
+            sc, Rs, t = bp
+            per = [score_R(Sk @ Rs, pk, M, Ck, pxi, t, tau) for Sk, pk, Ck in zip(S, P, Cs)]
+            return dict(Rs=Rs, score=sc, t=t, off=off, tau=np.array(tau), per=per, P=P)
+        cands.append(bp[1])
     order = np.argsort(-np.array([len(p["spots"]) for p in P]))
     for k in order[:4]:                                    # coarse search on the richest patterns
         for sc, Rb in coarse(P[k], M, Cs[k], pxi, keep=40)[:15]:
             cands.append(S[k].T @ Rb)
-    ts = (4.0, 7.0, 10.0, 15.0, 22.0)
+    if not cands:
+        return dict(Rs=np.eye(3), score=0.0, t=7.0, off=off, tau=np.array(tau), per=[0.0] * len(P), P=P)
     ranked = sorted(((max(jscore(R, t) for t in (7.0, 15.0)), R) for R in cands), key=lambda c: -c[0])
     seen, best = [], None
     for s0, R0 in ranked:
