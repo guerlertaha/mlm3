@@ -1,0 +1,10 @@
+Client connecting to [127.0.0.1:7524]...
+Client connected to [127.0.0.1:7524]
+lod: {"mode": "progressive", "lod": "auto", "cached": 24, "busy": false, "queued": false, "done": 243, "failed": 0}
+=== MgO_small_cubes seed 2028  04:51:50
+{"sample": "MgO_small_cubes", "found": false, "centre_offset_fraction": 0.25058527011112236, "misorientation_mrad": 138.91641591533514, "zone_axis": [0, 0, -1], "alpha_deg": 2.555256785518285, "beta_deg": -1.6946119816263503, "n_images": 1, "defocus_error_nm":
+=== MgO_cubes_on_lacey seed 2027  05:06:14
+{"sample": "MgO_cubes_on_lacey", "found": false, "centre_offset_fraction": 0.4564540175047148, "misorientation_mrad": 60.142318747432114, "zone_axis": [0, 0, -1], "alpha_deg": 2.360563033902123, "beta_deg": -1.783365162891016, "n_images": 1, "defocus_error_nm"
+=== MgO_Au_ZnO_powder seed 2033  05:25:03
+{"sample": "MgO_Au_ZnO_powder", "found": false, "centre_offset_fraction": 0.6070351296370287, "misorientation_mrad": 61.89342608327602, "zone_axis": [-3, 3, -2], "alpha_deg": -0.062195755325486074, "beta_deg": -0.022784319580538476, "n_images": 1, "defocus_err
+=== done 05:32:55
