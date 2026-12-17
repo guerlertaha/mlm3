@@ -1393,6 +1393,12 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             bs_centre()
             return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
         r = fit(); M = O.material(zone_mat or r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
+        if r["score"] < min_score:                         # sparse patterns (Au diag 2026: 4/3/7 spots, no origin): 2 more tilts
+            log("  general: joint score %.2f: two more patterns" % r["score"])
+            take(a0 - d_test, b0); take(a0, b0 - d_test); ab = (a0, b0 - d_test)
+            if len(obs) >= 2:
+                fit.off = None; fit.mat = None
+                r = fit(); M = O.material(zone_mat or r["mat"])
         if r["score"] < min_score:
             log("  general: joint score %.2f < %.2f (no reliable crystal fit), stop at the start tilt" % (r["score"], min_score))
             tilt_abs(m, a0, b0)
