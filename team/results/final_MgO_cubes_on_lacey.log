@@ -1,0 +1,98 @@
+[my_solution    67 s]   wobbler 46000 x: focus at readback +18035 nm (spread 110 nm, 8 points)
+[my_solution    68 s] height (coarse): True
+[my_solution    73 s]   overview 46000 x tile 0: 3 objects, pick at 107 px from centre
+[my_solution    91 s]   centre 46000 x it 0: offset 20.5 px (gain 1.00)
+[my_solution    96 s]   centre 46000 x it 1: offset 9.6 px (gain 1.00)
+[my_solution   100 s]   centre 46000 x it 2: offset 2.5 px (gain 1.00)
+[my_solution   100 s] search: {'r_px': 107.33359213219317}
+[my_solution   163 s]   wobbler 46000 x: focus at readback -97 nm (spread 61 nm, 8 points)
+[my_solution   170 s]   centre 46000 x it 0: offset 4.7 px (gain 0.50)
+[my_solution   174 s]   centre 46000 x it 1: offset 7.8 px (gain 0.25)
+[my_solution   177 s]   centre 46000 x it 2: offset 8.6 px (gain 0.25)
+[my_solution   180 s]   centre 46000 x it 3: offset 9.5 px (gain 0.25)
+[my_solution   184 s]   centre 46000 x it 4: offset 2.5 px (gain 0.25)
+[my_solution   187 s]   zoom 46000 x: centred True
+[my_solution   197 s]   centre 120000 x it 0: offset 11.1 px (gain 1.00)
+[my_solution   204 s]   centre 120000 x it 1: offset 11.6 px (gain 1.00)
+[my_solution   211 s]   centre 120000 x it 2: object not found near the expected place
+[my_solution   211 s]   zoom 120000 x: centred True
+[my_solution   222 s]   centre 245000 x it 0: offset 29.8 px (gain 1.00)
+[my_solution   227 s]   centre 245000 x it 1: offset 22.8 px (gain 1.00)
+[my_solution   232 s]   centre 245000 x it 2: offset 27.9 px (gain 1.00)
+[my_solution   237 s]   centre 245000 x it 3: offset 23.5 px (gain 1.00)
+[my_solution   241 s]   centre 245000 x it 4: offset 21.3 px (gain 1.00)
+[my_solution   246 s]   centre 245000 x it 5: offset 20.0 px (gain 1.00)
+[my_solution   246 s]   zoom 245000 x: centred False
+[my_solution   246 s] zoom: False
+[my_solution   262 s]   calibration at 245000 x rejected (scale 0.65-1.11 px)
+[my_solution   290 s]   calibration at 245000 x rejected (scale 0.76-1.11 px)
+[my_solution   294 s]   thickness grid 6-60 nm
+[my_solution   299 s]   centre 245000 x it 0: offset 18.1 px (gain 1.00)
+[my_solution   304 s]   centre 245000 x it 1: offset 24.4 px (gain 1.00)
+[my_solution   308 s]   centre 245000 x it 2: offset 18.7 px (gain 1.00)
+[my_solution   313 s]   centre 245000 x it 3: offset 9.5 px (gain 1.00)
+[my_solution   317 s]   centre 245000 x it 4: offset 9.3 px (gain 1.00)
+[my_solution   322 s]   centre 245000 x it 5: object not found near the expected place
+[my_solution   368 s]   nbd beam 8300 x I 0.5600: r 2097 nm, off 82.7 px, current nan e/s
+[my_solution   466 s]   condenser stig round 0: |e| 0.917 -> 0.910, step (-0.753, +0.270), g 1.000
+[my_solution   481 s]   condenser stig round 1: |e| 0.910 -> 0.291, step (+0.292, -0.090), g 0.500
+[my_solution   495 s]   condenser stig round 2: |e| 0.291 -> 0.161, step (+0.040, -0.011), g 0.250
+[my_solution   510 s]   condenser stig round 3: |e| 0.161 -> 0.107, step (+0.016, -0.004), g 0.250
+[my_solution   526 s]   condenser stig round 4: |e| 0.107 -> 0.080, step (+0.009, -0.002), g 0.250
+[my_solution   540 s]   condenser stig round 5: |e| 0.080 -> 0.055, step (+0.007, -0.001), g 0.250
+[my_solution   554 s]   condenser stig: |e| 0.057
+[my_solution   635 s]   nbd beam 21500 x I 0.5000: r 560 nm, off 0.0 px, current 1.84e+08 e/s
+[my_solution   661 s]   nbd beam 46000 x I 0.4850: r 166 nm, off 0.1 px, current 1.86e+08 e/s
+[my_solution   679 s]   nbd beam 120000 x I 0.4814: r 73 nm, off 0.3 px, current 1.86e+08 e/s
+[my_solution   697 s]   nbd beam 245000 x I 0.4799: r 29 nm, off 0.2 px, current 1.83e+08 e/s
+[my_solution   703 s]   nbd beam: I 0.4793, r 11.6 nm, centred to 0.5 px at 245000 x
+[my_solution   705 s]   nbd dose: 5.13e+03 e/px/s at 590 mm -> CL 460 mm, 8.44e+03 e/px/s
+[my_solution   709 s]   zone 1: alpha 0.00 beta 0.00: tilt off the zone 105.9 mrad (y [-62.1 -85.8], tau [ 3.6 -4.2], res 0.000, psi 9.0 deg, t 12.0 nm)
+[my_solution   730 s]   zone 2: alpha 2.43 beta -1.76: tilt off the zone 40.8 mrad (y [ 33.9 -22.8], tau [ 3.6 -4.2], res 0.008, psi 9.0 deg, t 30.0 nm)
+[my_solution   730 s]   zone: innovation 68.5 mrad: pattern again
+[my_solution   739 s]   zone 3: alpha 2.43 beta -1.76: tilt off the zone 104.4 mrad (y [72.9 74.7], tau [ 3.6 -4.2], res 0.061, psi 9.0 deg, t 54.0 nm)
+[my_solution   739 s]   zone: poor fit (1 in a row)
+[my_solution   759 s]     search r 12 nm #0: res 0.107, psi 81.5 deg, |y| 85.9
+[my_solution   763 s]     search r 12 nm #1: res 0.139, psi 10.5 deg, |y| 79.8
+[my_solution   766 s]     search r 12 nm #2: res 0.201, psi 84.0 deg, |y| 83.7
+[my_solution   769 s]     search r 12 nm #3: res 0.057, psi 0.0 deg, |y| 11.9
+[my_solution   772 s]     search r 12 nm #4: res 0.153, psi 82.0 deg, |y| 20.1
+[my_solution   775 s]     search r 12 nm #5: res 0.121, psi 84.5 deg, |y| 25.9
+[my_solution   778 s]     search r 24 nm #0: res 0.097, psi 8.0 deg, |y| 86.8
+[my_solution   781 s]     search r 24 nm #1: res 0.108, psi 1.5 deg, |y| 83.9
+[my_solution   784 s]     search r 24 nm #2: res 0.071, psi 3.0 deg, |y| 36.0
+[my_solution   787 s]     search r 24 nm #3: res 0.046, psi 3.5 deg, |y| 37.5
+[my_solution   790 s]     search r 24 nm #4: res 0.091, psi 3.0 deg, |y| 72.4
+[my_solution   793 s]     search r 24 nm #5: res 0.029, psi 63.0 deg, |y| 91.2
+[my_solution   795 s]     search r 24 nm #6: res 0.137, psi 17.0 deg, |y| 45.6
+[my_solution   798 s]     search r 24 nm #7: res 0.141, psi 83.0 deg, |y| 21.0
+[my_solution   798 s]   nbd search: res 0.029 at beam shift Point(x=-1.8404764e-06, y=5.0717226e-07)
+[my_solution   809 s]   zone 4: alpha 2.43 beta -1.76: tilt off the zone 75.3 mrad (y [ 38.4 -64.8], tau [ 3.6 -4.2], res 0.045, psi 9.0 deg, t 33.0 nm)
+[my_solution   829 s]   zone 5: alpha 5.01 beta -0.23: tilt off the zone 44.9 mrad (y [ 3.8 44.7], tau [ 3.7 -4.2], res 0.001, psi 80.0 deg, t 30.0 nm)
+[my_solution   829 s]   zone: innovation 65.0 mrad: pattern again
+[my_solution   837 s]   zone 6: alpha 5.01 beta -0.23: tilt off the zone 88.3 mrad (y [ 3.9 88.2], tau [ 3.6 -4.2], res 0.002, psi 80.0 deg, t 48.0 nm)
+[my_solution   837 s]   zone: worse (75.3 -> 88.3 mrad): back, trust region 1.50 deg
+[my_solution   868 s]   zone 7: alpha 3.72 beta -0.99: tilt off the zone 105.4 mrad (y [-71.1  77.7], tau [ 3.6 -4.2], res 0.018, psi 80.0 deg, t 45.0 nm)
+[my_solution   868 s]   zone: innovation 153.8 mrad: pattern again
+[my_solution   877 s]   zone 8: alpha 3.72 beta -0.99: tilt off the zone 86.5 mrad (y [-77.1 -39.3], tau [ 3.6 -4.2], res 0.051, psi 80.0 deg, t 45.0 nm)
+[my_solution   877 s]   zone: poor fit (1 in a row)
+[my_solution   892 s]     search r 12 nm #0: res 0.000, psi 51.5 deg, |y| 77.6
+[my_solution   895 s]     search r 12 nm #1: res 0.000, psi 51.5 deg, |y| 116.3
+[my_solution   898 s]     search r 12 nm #2: res 0.000, psi 51.5 deg, |y| 77.4
+[my_solution   901 s]     search r 12 nm #3: res 0.000, psi 80.5 deg, |y| 95.1
+[my_solution   904 s]     search r 12 nm #4: res 0.000, psi 51.5 deg, |y| 116.2
+[my_solution   907 s]     search r 12 nm #5: res 0.000, psi 51.5 deg, |y| 116.3
+[my_solution   907 s]   nbd search: res 0.000 at beam shift Point(x=-1.8464953e-06, y=4.9673816e-07)
+[my_solution   917 s]   zone 9: alpha 3.72 beta -0.99: tilt off the zone 116.4 mrad (y [ 90.3 -73.4], tau [-0.3 -4.6], res 0.000, psi 51.5 deg, t 24.0 nm)
+[my_solution   917 s]   zone: worse (75.3 -> 116.4 mrad): back, trust region 0.75 deg
+[my_solution   948 s]   zone 10: alpha 3.07 beta -1.38: tilt off the zone 86.2 mrad (y [19.9 83.8], tau [-1.9 -2.8], res 0.006, psi 38.0 deg, t 18.0 nm)
+[my_solution   948 s]   zone: innovation 137.9 mrad: pattern again
+[my_solution   959 s]   centre by beam shift: particle at [-24.7 -31.8] px (19.2 nm) -> stage move [-15.7 -20.8] nm
+[my_solution   959 s]   zone axis: {'alpha': np.float64(2.4296771070095873), 'beta': np.float64(-1.7597355357193656), 'err_mrad': 75.2793280071716, 'n': 10, 'centred_by_bs': True, 'seconds': 713.5673391819}
+[my_solution   959 s] zone axis: {'alpha': np.float64(2.4296771070095873), 'beta': np.float64(-1.7597355357193656), 'err_mrad': 75.2793280071716, 'n': 10, 'centred_by_bs': True, 'seconds': 713.5673391819}
+[my_solution   992 s]   wobbler 245000 x: focus at readback -21 nm (spread 20 nm, 8 points)
+[my_solution   994 s] focus: readback -81 nm
+[my_solution  1070 s] saved zone_axis_runs_final\MgO_cubes_on_lacey\MgO_cubes_on_lacey_hrtem_a2.36_b-1.78_1797481449.npy
+{"sample": "MgO_cubes_on_lacey", "found": false, "centre_offset_fraction": 0.4564540175047148, "misorientation_mrad": 60.142318747432114, "zone_axis": [0, 0, -1], "alpha_deg": 2.360563033902123, "beta_deg": -1.783365162891016, "n_images": 1, "defocus_error_nm": 2.6, "focus": 0.974, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 1070.4, "score": 0.0, "eucentric_error_start_um": -17.911909957900956, "error": null, "eucentric_error_end_um": 0.026133027386556762}
+
+score 0.0000
