@@ -140,6 +140,9 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
 - **Trust the MgO intensity fit only if the second minimum is clearly worse.** On 25 recorded small-cube patterns with
   known θ (9–92 mrad), `res2/res ≥ 1.5` marked 9 fits and 8 of them were right. Below 1.5, 8 of 16 were wrong, mostly at
   θ ≥ 45 mrad. The wrong minimum is usually not exactly −v (only 2 of 25), so "try −v" is not enough.
+  - Choosing between the first and second minimum by consistency with neighbouring ±1° patterns did not help either
+    (12/25 right, same as the default). In 8 of the 16 ambiguous fits both minima were wrong: above ≈ 40 mrad the
+    intensity model does not fix the size of the tilt, not only its direction.
   - Plan: coarse approach with a joint multi-tilt fit (as `align_general`), then the [001] intensity loop near the zone.
   - A thickness grid of 6–60 nm instead of 6–33 nm costs no accuracy on thin cubes.
 - **Joint-fit score is not a measure of correctness.** `score_R` only checks predicted positions and does not penalise
