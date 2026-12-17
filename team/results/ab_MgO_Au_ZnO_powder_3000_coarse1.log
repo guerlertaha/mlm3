@@ -1,0 +1,49 @@
+[my_solution    18 s]   wobbler 46000 x: focus at readback -7 nm (spread 170 nm, 8 points)
+[my_solution    18 s]   wobbler: spread > 150 nm, rejected
+[my_solution    18 s] height (coarse): False
+[my_solution    19 s]   overview 46000 x tile 0: 41 objects, pick at 217 px from centre
+[my_solution    25 s]   centre 46000 x it 0: offset 14.6 px (gain 1.00)
+[my_solution    27 s]   centre 46000 x it 1: offset 3.8 px (gain 1.00)
+[my_solution    27 s] search: {'r_px': 217.14165883128}
+[my_solution    43 s]   wobbler 46000 x: focus at readback +39 nm (spread 67 nm, 8 points)
+[my_solution    43 s] height moved 0.0 um after the search: searching again
+[my_solution    45 s]   overview 46000 x tile 0: 43 objects, pick at 7 px from centre
+[my_solution    46 s]   centre 46000 x it 0: offset 1.6 px (gain 1.00)
+[my_solution    48 s]   zoom 46000 x: centred True
+[my_solution    56 s]   centre 120000 x it 0: offset 3.8 px (gain 1.00)
+[my_solution    56 s]   zoom 120000 x: centred True
+[my_solution    56 s] zoom: True
+[my_solution    80 s]   centre 245000 x it 0: offset 42.6 px (gain 1.00)
+[my_solution    84 s]   centre 245000 x it 1: offset 24.4 px (gain 1.00)
+[my_solution    89 s]   centre 245000 x it 2: offset 17.9 px (gain 0.50)
+[my_solution    93 s]   centre 245000 x it 3: offset 14.6 px (gain 0.50)
+[my_solution    98 s]   centre 245000 x it 4: offset 20.5 px (gain 0.50)
+[my_solution   102 s]   centre 245000 x it 5: offset 20.8 px (gain 0.50)
+[my_solution   141 s]   nbd beam 8300 x I 0.5600: r 2079 nm, off 1.6 px, current 3.24e+08 e/s
+[my_solution   178 s]   condenser stig round 0: |e| 0.972 -> 0.733, step (-0.093, -0.795), g 1.000
+[my_solution   182 s]   condenser stig round 1: |e| 0.733 -> 0.818, step (+0.078, +0.619), g 1.000
+[my_solution   186 s]   condenser stig round 2: |e| 0.733 -> 0.254, step (+0.026, +0.198), g 0.500
+[my_solution   190 s]   condenser stig round 3: |e| 0.254 -> 0.074, step (+0.008, +0.060), g 0.500
+[my_solution   194 s]   condenser stig round 4: |e| 0.074 -> 0.018, step (+0.004, +0.029), g 1.000
+[my_solution   198 s]   condenser stig: |e| 0.018
+[my_solution   216 s]   nbd beam 21500 x I 0.4961: r 460 nm, off 0.3 px, current 3.22e+08 e/s
+[my_solution   235 s]   nbd beam 46000 x I 0.4851: r 171 nm, off 0.3 px, current 3.23e+08 e/s
+[my_solution   244 s]   nbd beam 120000 x I 0.4815: r 77 nm, off 0.4 px, current 3.23e+08 e/s
+[my_solution   259 s]   nbd beam 245000 x I 0.4799: r 33 nm, off 0.0 px, current 3.24e+08 e/s
+[my_solution   264 s]   nbd beam: I 0.4792, r 16.0 nm, centred to 0.1 px at 245000 x
+[my_solution   278 s]   nbd dose: 1.25e+04 e/px/s at 590 mm -> CL 460 mm, 2.05e+04 e/px/s
+[my_solution   280 s]   general: pattern 1 at (-0.03, 0.00): 6 spots
+[my_solution   296 s]   general: pattern 2 at (0.97, 0.00): 9 spots
+[my_solution   312 s]   general: pattern 3 at (-0.03, 1.00): 11 spots
+[my_solution   369 s]   general 0: Au score 0.995 t 15 per [1. 1. 1.] off [ 45.5 -51.5]: zone [1, 2, -1] at (-2.76, 2.18), 51.9 mrad from (-0.03, 1.00)
+[my_solution   384 s]   general: pattern 4 at (-2.76, 2.18): 10 spots
+[my_solution   384 s]   general 1: Au score 0.994 t 15 per [0.99 1.   1.   0.99] off [ 45.5 -51.5]: zone [1, 2, -1] at (-2.68, 2.16), 1.3 mrad from (-2.76, 2.18)
+[my_solution   385 s]   mgo coarse (general): {'alpha': -2.7555351231636394, 'beta': 2.183231574260109, 'uvw': [1, 2, -1], 'err_mrad': 1.3132042776017792, 'n': 4, 'score': np.float64(0.9943029040607554), 'mat': 'Au'}
+[my_solution   385 s]   zone axis: {'alpha': -2.7555351231636394, 'beta': 2.183231574260109, 'uvw': [1, 2, -1], 'err_mrad': 1.3132042776017792, 'n': 4, 'score': np.float64(0.9943029040607554), 'mat': 'Au', 'coarse': 'general', 'centred_by_bs': True, 'seconds': 328.8558073043823}
+[my_solution   385 s] zone axis: {'alpha': -2.7555351231636394, 'beta': 2.183231574260109, 'uvw': [1, 2, -1], 'err_mrad': 1.3132042776017792, 'n': 4, 'score': np.float64(0.9943029040607554), 'mat': 'Au', 'coarse': 'general', 'centred_by_bs': True, 'seconds': 328.8558073043823}
+[my_solution   413 s]   wobbler 245000 x: focus at readback -50 nm (spread 6 nm, 8 points)
+[my_solution   414 s] focus: readback -111 nm
+[my_solution   471 s] saved zone_axis_runs_ab\MgO_Au_ZnO_powder\MgO_Au_ZnO_powder_hrtem_a-2.80_b2.18_1797517536.npy
+{"sample": "MgO_Au_ZnO_powder", "found": false, "centre_offset_fraction": 0.25803931109318606, "misorientation_mrad": 1.4451923387689933, "zone_axis": [-2, 1, -1], "alpha_deg": -2.795014906224836, "beta_deg": 2.183231574260109, "n_images": 1, "defocus_error_nm": 23.8, "focus": 0.762, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 471.1, "score": 0.0, "eucentric_error_start_um": 0.03795643139314109, "error": null, "eucentric_error_end_um": 0.0767106176590957}
+
+score 0.0000

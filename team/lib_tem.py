@@ -1263,6 +1263,8 @@ GENERAL_MIN_SCORE = {"FeOx_core_shell": 0.7}
 ZONE_MAT = {"FeOx_core_shell": "Fe2O3_hematite"}   # scored crystal = hematite core (koord 0825)
 ZONE_FAMILY = {"Ag_nanoprisms": ("Ag", (1, 1, 1))}     # flat {111} prisms (koord 0850): only <111>, only if fit material is Ag
 GENERAL_MAX_TILT = {"Ag_nanoprisms": 6.0}               # target farther from the start tilt -> fit is wrong, stay (keep found)
+MGO_COARSE_MAX_TILT = {"MgO_small_cubes": 5.5, "MgO_cubes_on_lacey": 5.5}   # dev: flat cubes, truth [001] within ~5.3 deg of zero tilt (small 3000: wrong fit at 6.8 deg)
+MGO_COARSE_MIN_SCORE = 0.9                                   # dev: small 3000 wrong fit had 0.873, good fits 0.96-0.99
 MGO_COARSE_GENERAL = __import__("os").environ.get("MGO_COARSE", "1") == "1"    # dev (env MGO_COARSE=0: old): MgO samples try align_general first, align_loop ([001] fit) only as fallback
 
 
@@ -1568,7 +1570,8 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
             # 2027: 20-85 mrad for truth 5-60). Coarse approach by the joint multi-tilt fit first; the [001] loop
             # only as a fallback when the joint fit does not reach a zone.
             try:
-                rg = align_general(m, GENERAL_MATS.get(sample, ["MgO"]), recentre=rc, log=log, min_score=0.8)
+                rg = align_general(m, GENERAL_MATS.get(sample, ["MgO"]), recentre=rc, log=log, min_score=MGO_COARSE_MIN_SCORE,
+                                   max_tilt=MGO_COARSE_MAX_TILT.get(sample))
                 log("  mgo coarse (general): %s" % rg)
                 if rg.get("uvw") is not None and rg.get("err_mrad") is not None and rg["err_mrad"] <= 3.0:
                     r = rg; r["coarse"] = "general"

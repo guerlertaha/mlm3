@@ -1,0 +1,62 @@
+[my_solution    51 s]   wobbler 46000 x: focus at readback -77 nm (spread 21 nm, 8 points)
+[my_solution    51 s] height (coarse): True
+[my_solution    55 s]   overview 46000 x tile 0: 6 objects, pick at 39 px from centre
+[my_solution    70 s]   centre 46000 x it 0: offset 27.2 px (gain 1.00)
+[my_solution    73 s]   centre 46000 x it 1: offset 15.5 px (gain 0.50)
+[my_solution    77 s]   centre 46000 x it 2: offset 11.5 px (gain 0.50)
+[my_solution    80 s]   centre 46000 x it 3: offset 1.6 px (gain 0.50)
+[my_solution    80 s] search: {'r_px': 38.76209488662861}
+[my_solution   118 s]   wobbler 46000 x: focus at readback +28 nm (spread 43 nm, 8 points)
+[my_solution   125 s]   centre 46000 x it 0: offset 1.6 px (gain 1.00)
+[my_solution   128 s]   zoom 46000 x: centred True
+[my_solution   137 s]   centre 120000 x it 0: offset 12.0 px (gain 1.00)
+[my_solution   141 s]   centre 120000 x it 1: offset 18.4 px (gain 0.50)
+[my_solution   145 s]   centre 120000 x it 2: offset 19.1 px (gain 0.50)
+[my_solution   149 s]   centre 120000 x it 3: object not found near the expected place
+[my_solution   153 s]   centre 120000 x it 4: offset 7.5 px (gain 0.50)
+[my_solution   158 s]   centre 120000 x it 5: offset 4.5 px (gain 0.25)
+[my_solution   158 s]   zoom 120000 x: centred False
+[my_solution   158 s] zoom: False
+[my_solution   189 s]   thickness grid 6-60 nm
+[my_solution   193 s]   centre 245000 x it 0: offset 10.1 px (gain 1.00)
+[my_solution   197 s]   centre 245000 x it 1: offset 14.6 px (gain 0.50)
+[my_solution   202 s]   centre 245000 x it 2: offset 3.5 px (gain 0.50)
+[my_solution   233 s]   nbd beam 8300 x I 0.5600: r 2079 nm, off 1.6 px, current 3.33e+08 e/s
+[my_solution   265 s]   condenser stig round 0: |e| 0.972 -> 0.734, step (-0.089, -0.795), g 1.000
+[my_solution   269 s]   condenser stig round 1: |e| 0.734 -> 0.817, step (+0.071, +0.619), g 1.000
+[my_solution   272 s]   condenser stig round 2: |e| 0.734 -> 0.255, step (+0.023, +0.199), g 0.500
+[my_solution   276 s]   condenser stig round 3: |e| 0.255 -> 0.075, step (+0.007, +0.060), g 0.500
+[my_solution   280 s]   condenser stig round 4: |e| 0.075 -> 0.017, step (+0.003, +0.029), g 1.000
+[my_solution   284 s]   condenser stig: |e| 0.017
+[my_solution   312 s]   nbd beam 21500 x I 0.4962: r 460 nm, off 0.3 px, current 3.32e+08 e/s
+[my_solution   340 s]   nbd beam 46000 x I 0.4851: r 171 nm, off 0.4 px, current 3.33e+08 e/s
+[my_solution   370 s]   nbd beam 120000 x I 0.4815: r 77 nm, off 0.4 px, current 3.35e+08 e/s
+[my_solution   392 s]   nbd beam 245000 x I 0.4799: r 33 nm, off 0.0 px, current 3.37e+08 e/s
+[my_solution   401 s]   nbd beam: I 0.4792, r 15.8 nm, centred to 0.0 px at 245000 x
+[my_solution   419 s]   nbd dose: 1.49e+04 e/px/s at 590 mm -> CL 460 mm, 2.45e+04 e/px/s
+[my_solution   423 s]   general: pattern 1 at (-0.06, -0.04): 11 spots
+[my_solution   445 s]   general: pattern 2 at (0.94, -0.04): 3 spots
+[my_solution   465 s]   general: pattern 3 at (-0.06, 0.96): 3 spots
+[my_solution   507 s]   general 0: MgO score 0.966 t 22 per [0.97 0.94 0.99] off [ 45.8 -51.7]: zone [1, 2, 0] at (0.74, -0.07), 22.7 mrad from (-0.06, 0.96)
+[my_solution   527 s]   general: 0 spots at (0.74, -0.07): spot search
+[my_solution   542 s]   nbd spot search: 3 spots at beam shift Point(x=-7.3903062e-07, y=1.0226547e-06)
+[my_solution   543 s]   general: pattern 4 at (0.74, -0.07): 3 spots
+[my_solution   544 s]   general 1: MgO score 0.969 t 22 per [0.97 0.93 0.99 0.97] off [ 45.8 -51.7]: zone [1, 2, 0] at (0.84, -0.26), 3.9 mrad from (0.74, -0.07)
+[my_solution   565 s]   general: pattern 5 at (0.84, -0.26): 4 spots
+[my_solution   566 s]   general 2: MgO score 0.961 t 22 per [0.97 0.91 0.99 0.98 0.94] off [ 45.8 -51.7]: zone [1, 2, 0] at (0.87, -0.15), 2.1 mrad from (0.84, -0.26)
+[my_solution   586 s]   general: 0 spots at (0.87, -0.15): spot search
+[my_solution   599 s]   nbd spot search: 5 spots at beam shift Point(x=-7.4401661e-07, y=1.0139991e-06)
+[my_solution   600 s]   general: pattern 6 at (0.87, -0.15): 5 spots
+[my_solution   600 s]   general 3: MgO score 0.963 t 22 per [0.97 0.91 0.99 0.98 0.94 0.97] off [ 45.8 -51.7]: zone [1, 2, 0] at (0.87, -0.12), 0.4 mrad from (0.87, -0.15)
+[my_solution   600 s]   centre by beam shift: move 41.7 nm for a 17.3 nm offset -> rescaled
+[my_solution   602 s]   centre by beam shift: particle at [ 18.1 -31.4] px (17.3 nm) -> stage move [16.7  4.8] nm
+[my_solution   603 s]   mgo coarse (general): {'alpha': 0.8653926576903331, 'beta': -0.14572620367622216, 'uvw': [1, 2, 0], 'err_mrad': 0.42365811836770334, 'n': 6, 'score': np.float64(0.9632046524533052), 'mat': 'MgO'}
+[my_solution   603 s]   zone axis: {'alpha': 0.8653926576903331, 'beta': -0.14572620367622216, 'uvw': [1, 2, 0], 'err_mrad': 0.42365811836770334, 'n': 6, 'score': np.float64(0.9632046524533052), 'mat': 'MgO', 'coarse': 'general', 'centred_by_bs': True, 'seconds': 445.05471205711365}
+[my_solution   603 s] zone axis: {'alpha': 0.8653926576903331, 'beta': -0.14572620367622216, 'uvw': [1, 2, 0], 'err_mrad': 0.42365811836770334, 'n': 6, 'score': np.float64(0.9632046524533052), 'mat': 'MgO', 'coarse': 'general', 'centred_by_bs': True, 'seconds': 445.05471205711365}
+[my_solution   644 s]   wobbler 245000 x: focus at readback -20 nm (spread 8 nm, 8 points)
+[my_solution   646 s] focus: readback -81 nm
+[my_solution   660 s] save_hrtem failed: ApiException('MemoryError: Unable to allocate 312. MiB for an array with shape (6400, 6400) and data type float64') - retry in imaging mode
+[my_solution   719 s] saved zone_axis_runs_ab\MgO_cubes_on_lacey\MgO_cubes_on_lacey_hrtem_a0.80_b-0.20_1797516620.npy
+{"sample": "MgO_cubes_on_lacey", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": 0.800766497611541, "beta_deg": -0.2042255741799048, "n_images": 1, "defocus_error_nm": 29.9, "focus": 0.701, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 719.0, "score": 0.0, "eucentric_error_start_um": 0.10183869634667175, "error": null, "eucentric_error_end_um": 0.05316758964968926}
+
+score 0.0000
