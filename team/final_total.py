@@ -19,6 +19,10 @@ def fmt(v, f="%.3f"):
 
 
 def main(argv):
+    try:                                             # Windows console / pipe (cp1252) cannot print θ, ü (pc1)
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     paths = argv or sorted(glob.glob(str(Path(__file__).parent / "results" / "final_*.log")))
     if not paths:
         sys.exit("no log files given / found (default team/results/final_*.log)")
