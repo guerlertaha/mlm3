@@ -151,7 +151,9 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
   - A thickness grid of 6–60 nm instead of 6–33 nm costs no accuracy on thin cubes.
 - **Joint-fit score is not a measure of correctness.** `score_R` only checks predicted positions and does not penalise
   unexplained spots. 13 of 30 offline Au fits scored ≥ 0.9 with errors > 10 mrad, and hBN scored 0.976 on pure Ag
-  data. The fix is a metric with both precision and recall. Five patterns never hurt and helped twice (kept).
+  data. The fix is a metric with both precision and recall. In the final Au run the fit converged on [0 3 −2] with
+  score 0.985 from patterns with only 2–3 spots; the true nearest zone was 23.7 mrad away. Higher-index zones should
+  need more spots. Five patterns never hurt and helped twice (kept).
 - **Shorten the NBD set-up.** It takes 2.5–5 min on small cubes and 4.5–9 min on lacey (condenser stigmation, centring
   at 8.3 kx). Halving it gives lacey about +8 % relative through the time factor.
 - **Ag prisms: zone prior together with origin ranking.** A live test that limited the joint fit to ⟨111⟩ zones
