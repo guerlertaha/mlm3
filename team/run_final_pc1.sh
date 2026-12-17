@@ -10,7 +10,7 @@ from mlm3 import edmore; edmore.setup()
 from autoscript_tem_microscope_client import TemMicroscopeClient
 m = TemMicroscopeClient(); m.connect('127.0.0.1', 7524)
 print('lod:', m.service.autoscript.server.configuration.get_value('twin.lod=auto'))"
-for spec in "MgO_small_cubes 2028" "MgO_cubes_on_lacey 2027" "MgO_Au_ZnO_powder 2033" "nanotubes_on_lacey 2030"; do
+for spec in "MgO_small_cubes 2028" "MgO_cubes_on_lacey 2027" "MgO_Au_ZnO_powder 2033"; do
   set -- $spec
   log=$TEAM/team/results/final_$1.log
   echo "=== $1 seed $2  $(date +%H:%M:%S)"
