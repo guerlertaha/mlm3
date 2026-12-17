@@ -1,0 +1,7 @@
+# Challenge 3.11 solution (team/my_solution.py + lib_tem.py, nbd_fit.py, nbd_orient.py), pinned (pc2, macOS, Python 3)
+numpy==2.4.6
+scipy==1.17.1
+scikit-image==0.26.0
+# AutoScript client of the TEM twin: pip install ../EDMORE/vendor/talos-twin/wheels/*.whl
+autoscript-core==1.3.0
+autoscript_tem_microscope_client==1.17.0
