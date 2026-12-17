@@ -1360,6 +1360,13 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 r = fit(prior=r["Rs"]); M = O.material(r["mat"])
         uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
         err = float(np.hypot(*e))
+        if r["score"] < 0.8 or (err is not None and err > 10.0):
+            # unreliable or not converged: zero credit for theta anyway -> back to the start tilt, keep "found"
+            log("  general: final score %.2f / %.1f mrad: back to the start tilt (%.2f, %.2f)" % (r["score"], err, a0, b0))
+            ab = (a0, b0); tilt_abs(m, a0, b0)
+            if recentre is not None:
+                recentre()
+            zone = None; err = None
     finally:
         m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
     return dict(alpha=ab[0], beta=ab[1], uvw=list(zone) if zone else None, err_mrad=err, n=n[0], score=r["score"], mat=r["mat"])
