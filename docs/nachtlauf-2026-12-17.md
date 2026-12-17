@@ -99,10 +99,29 @@ Final için beklenen toplam: yaklaşık **0,15–0,23**, şans payı yüksek. B�
 
 ## 8. Final koşusu (05:05–05:55)
 
-_Koşulardan sonra doldurulacak._
+Kod: `1d4d4db` (etiket `final-1d4d4db`). pc1 04:51'de, pc2 04:52'de başladı. pc2 05:16'da bitti. Loglar: `team/results/final_*.log`.
 
 | numune | seed | makine | found | θ mrad | odak | t s | puan |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| Au_on_holey_carbon | 2026 | pc2 | ✅ (0,05) | 23,7 | 0,94 | 291 | 0 |
+| MgO_cubes_on_lacey | 2027 | pc1 | _koşuyor_ | | | | |
+| MgO_small_cubes | 2028 | pc1 | ❌ (0,2506, sınır 0,25) | 139 | 0,86 | 809 | 0 |
+| FeOx_core_shell | 2029 | pc2 | ✅ (0,13) | **1,6** | 0,87 | 539 | **0,560** |
+| nanotubes_on_lacey | 2030 | pc2 | ❌ | – | 0,75 | 80 | 0 |
+| needles_on_holey | 2031 | pc2 | ❌ | – | 0,98 | 88 | 0 |
+| Ag_nanoprisms | 2032 | pc2 | ❌ | – | 0,44 | 322 | 0 |
+| MgO_Au_ZnO_powder | 2033 | pc1 | _bekliyor_ | | | | |
 
-**Toplam:**
+**Ara toplam (6/8 numune): 0,070.** Çökme yok, 8 numunenin hepsinde HRTEM kaydedildi (pc2 tarafı).
+
+- **FeOx:** hematit fit'i ve `align_general` ilk kez canlıda zona ulaştı ([−3,0,1], α 14°). 14° eğime rağmen found korundu.
+- **Au:** found ✅, ama fit yine yanlış yönelimde (skor 0,985, θ 23,7) → sonraki adım #1 (ayırt edici skor).
+- **small:** found 0,0006 farkla kaçtı. Zon döngüsünde işaret salınımı (MgO belirsizliği) → sonraki adım #2.
+
+## 9. Sonrası (Taha, 05:09): teslim saati belirsiz, 06:00 / 12:00 / 18:00
+
+- 06:00: `final-1d4d4db` etiketi = teslim edilebilir durum.
+- `dev` branch'inde geliştirme (offline + canlı A/B, seed 3000+i).
+  - ~11:00 freeze → final → `final-12`.
+  - ~17:00 freeze → final → `final-18`.
+- **Görev dağılımı:** pc2 #1 (precision + recall fit skoru, Ag origin). pc1 #2 (MgO belirsizliği) + #3 (245 kx matris kalibrasyonu). koord plan / review / README.
