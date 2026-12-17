@@ -1,0 +1,47 @@
+[my_solution    38 s]   wobbler 46000 x: focus at readback +97 nm (spread 3255 nm, 8 points)
+[my_solution    38 s]   wobbler: spread > 150 nm, rejected
+[my_solution    39 s] height (coarse): False
+[my_solution    41 s]   overview 46000 x tile 0: 11 objects, pick at 172 px from centre
+[my_solution    53 s]   centre 46000 x it 0: offset 32.0 px (gain 1.00)
+[my_solution    55 s]   centre 46000 x it 1: offset 8.5 px (gain 1.00)
+[my_solution    58 s]   centre 46000 x it 2: offset 8.5 px (gain 0.50)
+[my_solution    61 s]   centre 46000 x it 3: offset 9.5 px (gain 0.50)
+[my_solution    64 s]   centre 46000 x it 4: offset 1.6 px (gain 0.50)
+[my_solution    64 s] search: {'r_px': 172.0479584302005}
+[my_solution   100 s]   wobbler 46000 x: focus at readback +3098 nm (spread 931 nm, 8 points)
+[my_solution   100 s]   wobbler: spread > 150 nm, rejected
+[my_solution   105 s]   centre 46000 x it 0: offset 35.8 px (gain 1.00)
+[my_solution   108 s]   centre 46000 x it 1: offset 12.0 px (gain 1.00)
+[my_solution   111 s]   centre 46000 x it 2: offset 12.9 px (gain 1.00)
+[my_solution   114 s]   centre 46000 x it 3: offset 8.5 px (gain 0.50)
+[my_solution   117 s]   centre 46000 x it 4: offset 7.4 px (gain 0.50)
+[my_solution   120 s]   centre 46000 x it 5: offset 9.2 px (gain 0.50)
+[my_solution   120 s]   zoom 46000 x: centred False
+[my_solution   120 s] zoom: False
+[my_solution   135 s]   calibration at 245000 x rejected (scale 0.77-1.15 px)
+[my_solution   150 s]   calibration at 245000 x rejected (scale 0.68-1.15 px)
+[my_solution   154 s]   thickness grid 6-60 nm
+[my_solution   158 s]   centre 245000 x it 0: offset 78.6 px (gain 1.00)
+[my_solution   162 s]   centre 245000 x it 1: offset 52.4 px (gain 1.00)
+[my_solution   167 s]   centre 245000 x it 2: offset 5.5 px (gain 1.00)
+[my_solution   171 s]   centre 245000 x it 3: offset 11.8 px (gain 1.00)
+[my_solution   175 s]   centre 245000 x it 4: offset 3.5 px (gain 1.00)
+[my_solution   204 s]   nbd beam 8300 x I 0.5600: r 2091 nm, off 1.1 px, current 2.1e+08 e/s
+[my_solution   232 s]   condenser stig round 0: |e| 0.854 -> 0.969, step (-0.267, -0.754), g 1.000
+[my_solution   235 s]   condenser stig round 1: |e| 0.854 -> 0.234, step (-0.092, -0.249), g 0.500
+[my_solution   238 s]   condenser stig round 2: |e| 0.234 -> 0.040, step (-0.024, -0.054), g 0.500
+[my_solution   241 s]   condenser stig: |e| 0.040
+[my_solution   255 s]   nbd beam 21500 x I 0.5000: r 542 nm, off 0.2 px, current 2.1e+08 e/s
+[my_solution   269 s]   nbd beam 46000 x I 0.4854: r 161 nm, off 0.0 px, current 2.11e+08 e/s
+[my_solution   282 s]   nbd beam 120000 x I 0.4821: r 71 nm, off 0.1 px, current 2.12e+08 e/s
+[my_solution   302 s] zone axis failed: RuntimeError('NBD set-up: lost the beam centring at 245000 x')
+[my_solution   302 s] zone axis: None
+[my_solution   310 s]   centre 245000 x it 0: offset 17.6 px (gain 1.00)
+[my_solution   314 s]   centre 245000 x it 1: offset 20.8 px (gain 1.00)
+[my_solution   318 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   349 s]   wobbler 245000 x: focus at readback +3830 nm (spread 14 nm, 8 points)
+[my_solution   350 s] focus: readback 3770 nm
+[my_solution   374 s] saved zone_axis_runs_ctr\MgO_cubes_on_lacey\MgO_cubes_on_lacey_hrtem_a0.00_b-0.04_1797528530.npy
+{"sample": "MgO_cubes_on_lacey", "found": true, "centre_offset_fraction": 0.18398351745280755, "misorientation_mrad": 21.629088360975622, "zone_axis": [0, 0, -1], "alpha_deg": 0.0, "beta_deg": -0.04499490402173317, "n_images": 1, "defocus_error_nm": 19.9, "focus": 0.801, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 373.6, "score": 0.0, "eucentric_error_start_um": -3.813434040751421, "error": null, "eucentric_error_end_um": -3.813434040751421}
+
+score 0.0000

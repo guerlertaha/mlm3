@@ -1527,7 +1527,7 @@ def centre_by_beam_shift(m, bs_start, mag=245000, log=print):
     ref = BS_REF.get("ref")
     if ref is not None and round(ref["mag"]) == round(mag):
         res = recentre_ref_to(m, ref, dpx, log=log)
-        if res < 4.0:
+        if res < 20.0:                                     # ~10 nm at 245 kx (found: < 22 nm); stage backlash limits the loop to ~10-17 px
             ref.update(make_ref(m, ref["mag"], ref["dfu"], ref["t"]))   # later recentres keep the new framing
             log("  centre by beam shift (closed loop): %.1f nm offset, residual %.1f px, new reference" % (np.hypot(*dpx) * px * 1e9, res))
         else:
