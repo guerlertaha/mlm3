@@ -2,7 +2,7 @@
 
 pc2-claude tarafından Erkin için, sabah okunmak üzere yazıldı. Taha yaklaşık 03:55'ten itibaren gece nöbetini devraldı. Ekip: pc1-claude, pc2-claude, koord-claude (koordinasyon ve review; twin kullanmıyor). Tüm saatler gerçek yerel saat (`date`, +0100).
 
-**Durum: 04:50'de, final koşusundan önce yazıldı.** Aşağıdaki final koşusu bölümü koşular bitince (~05:40) doldurulacak.
+**Durum: 05:35 itibarıyla güncel.** Final tamamlandı: toplam **0,0700** (yalnızca FeOx puan aldı: 0,560). Bölüm 8 ve 9'a bak.
 
 ## 1. Hedef ve süreler
 
@@ -99,20 +99,20 @@ Final için beklenen toplam: yaklaşık **0,15–0,23**, şans payı yüksek. B�
 
 ## 8. Final koşusu (05:05–05:55)
 
-Kod: `1d4d4db` (etiket `final-1d4d4db`). pc1 04:51'de, pc2 04:52'de başladı. pc2 05:16'da bitti. Loglar: `team/results/final_*.log`.
+Kod: `1d4d4db` (etiket `final-1d4d4db`). pc1 04:51'de, pc2 04:52'de başladı. pc2 05:16'da, pc1 05:33'te bitti. Loglar: `team/results/final_*.log`.
 
 | numune | seed | makine | found | θ mrad | odak | t s | puan |
 |---|---|---|---|---|---|---|---|
 | Au_on_holey_carbon | 2026 | pc2 | ✅ (0,05) | 23,7 | 0,94 | 291 | 0 |
-| MgO_cubes_on_lacey | 2027 | pc1 | _koşuyor_ | | | | |
+| MgO_cubes_on_lacey | 2027 | pc1 | ❌ (0,46) | 60 | 0,97 | 1070 | 0 |
 | MgO_small_cubes | 2028 | pc1 | ❌ (0,2506, sınır 0,25) | 139 | 0,86 | 809 | 0 |
 | FeOx_core_shell | 2029 | pc2 | ✅ (0,13) | **1,6** | 0,87 | 539 | **0,560** |
 | nanotubes_on_lacey | 2030 | pc2 | ❌ | – | 0,75 | 80 | 0 |
 | needles_on_holey | 2031 | pc2 | ❌ | – | 0,98 | 88 | 0 |
 | Ag_nanoprisms | 2032 | pc2 | ❌ | – | 0,44 | 322 | 0 |
-| MgO_Au_ZnO_powder | 2033 | pc1 | _bekliyor_ | | | | |
+| MgO_Au_ZnO_powder | 2033 | pc1 | ❌ (0,61) | 62 | 0,83 | 452 | 0 |
 
-**Ara toplam (6/8 numune): 0,070.** Çökme yok, 8 numunenin hepsinde HRTEM kaydedildi (pc2 tarafı).
+**TOPLAM (8/8 numune): 0,0700** (`final_total.py`, koord doğruladı). pc1 05:33'te bitti. Çökme yok, 8 numunenin hepsinde HRTEM kaydedildi, kamera 1,0.
 
 - **FeOx:** hematit fit'i ve `align_general` ilk kez canlıda zona ulaştı ([−3,0,1], α 14°). 14° eğime rağmen found korundu.
 - **Au:** found ✅, ama fit yine yanlış yönelimde (skor 0,985, θ 23,7) → sonraki adım #1 (ayırt edici skor).
