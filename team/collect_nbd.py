@@ -19,7 +19,7 @@ truth = lambda: json.loads(cfg.get_value("twin.mtruth"))["last"]
 OUT = Path("data"); OUT.mkdir(exist_ok=True)
 GRID = [(a, b) for a in (-2.0, -1.0, 0.0, 1.0, 2.0) for b in (-2.0, -1.0, 0.0, 1.0, 2.0)]
 MAT = {"Au_on_holey_carbon": "Au", "MgO_small_cubes": "MgO", "MgO_cubes_on_lacey": "MgO", "Ag_nanoprisms": "Ag",
-       "FeOx_core_shell": None, "MgO_Au_ZnO_powder": None, "needles_on_holey": None, "nanotubes_on_lacey": None}
+       "FeOx_core_shell": "Fe2O3_hematite", "MgO_Au_ZnO_powder": None, "needles_on_holey": "ZnO", "nanotubes_on_lacey": "graphite"}
 for arg in sys.argv[1:]:
     S, seed = arg.split(":"); seed = int(seed)
     t = za.prepare(m, S, seed); cfg.get_value("twin.lod=meso"); L.SAMPLE = S

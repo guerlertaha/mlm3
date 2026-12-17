@@ -1208,6 +1208,132 @@ def recentre_ref(m, ref, it=3, tol_px=2.0, log=print):
 
 
 ZONE_CRYSTAL = {"MgO_small_cubes": "MgO", "MgO_cubes_on_lacey": "MgO"}     # [001] of rock salt: the loop knows these
+# general estimator (nbd_orient, pc2): candidate materials of the particle a sample's search may pick
+GENERAL_MATS = {"Au_on_holey_carbon": ["Au"], "FeOx_core_shell": ["Fe2O3_hematite", "FeO"], "Ag_nanoprisms": ["Ag", "hBN"],
+                "needles_on_holey": ["ZnO"], "nanotubes_on_lacey": ["graphite"], "MgO_Au_ZnO_powder": ["MgO", "Au", "ZnO"]}
+TILT_LIMIT_DEG = 25.0                      # |alpha|, |beta| allowed for a target zone
+
+
+def _orient():
+    import nbd_orient
+    return nbd_orient
+
+
+def stage_for_zone(Rs, d_c):
+    """Stage (alpha, beta) in deg that brings crystal direction d_c (unit, crystal frame) onto the beam, for the
+    crystal -> specimen orientation Rs: S(a, b) d_s = z with S = Ry(b) Rx(a) -> d_s ~ (-sin b, sin a cos b, cos a cos b)."""
+    d = Rs @ d_c; d = d / np.linalg.norm(d)
+    if d[2] < 0:
+        d = -d
+    b = math.asin(max(-1.0, min(1.0, -d[0]))); a = math.atan2(d[1], d[2])
+    return math.degrees(a), math.degrees(b)
+
+
+def pick_zone(Rs, M, ab_now, limit=TILT_LIMIT_DEG, prefer=None):
+    """Zone (|uvw| <= 3) with the smallest stage move from ab_now within the tilt limits. Returns (uvw, (a, b), deg)."""
+    best = None
+    for uvw, d in M["zones"]:
+        if prefer is not None and tuple(uvw) != tuple(prefer):
+            continue
+        a, b = stage_for_zone(Rs, d)
+        if abs(a) > limit or abs(b) > limit:
+            continue
+        mv = math.hypot(a - ab_now[0], b - ab_now[1])
+        if best is None or mv < best[2]:
+            best = (uvw, (a, b), mv)
+    return best
+
+
+def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=3, log=print):
+    """Beam-shift search for a crystal under the NBD beam (any material): rings around the stored position, first
+    ring with a pattern of >= min_spots spots; the strongest (sum of spot sums) becomes NBD['bs']. Returns the
+    prepared pattern (nbd_orient.prepare) or None."""
+    from autoscript_tem_microscope_client.structures import Point
+    O = _orient()
+    J = NBD.get("J"); px = NBD.get("px") or _PX.get(round(NBD.get("mag", 245000)))
+    if J is None or px is None:
+        return None
+    b0 = NBD["bs"]; best = None
+    for r_nm, k in rings:
+        for j in range(k):
+            a = 2 * math.pi * (j + 0.5 * (r_nm > 15)) / k
+            dpx = np.array([math.sin(a), math.cos(a)]) * r_nm * 1e-9 / px
+            db = np.linalg.solve(J, dpx)
+            NBD["bs"] = Point(b0.x + float(db[0]), b0.y + float(db[1]))
+            pat, pxi = nbd_pattern(m, log=log)
+            P = O.prepare(pat); w = float(P["spots"][:, 2].sum()) if len(P["spots"]) >= min_spots else 0.0
+            if w > 0 and (best is None or w > best[1]):
+                best = (NBD["bs"], w, P, pxi)
+        if best is not None:
+            break
+    NBD["bs"] = b0 if best is None else best[0]
+    log("  nbd spot search: %s" % ("nothing within %.0f nm" % rings[-1][0] if best is None else
+                                   "%d spots at beam shift %s" % (len(best[2]["spots"]), best[0])))
+    return None if best is None else (best[2], best[3])
+
+
+def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=5, tol_mrad=1.5, min_spots=3):
+    """Zone-axis alignment for any crystal (nbd_orient): patterns at the start tilt and at +d_test in alpha and in
+    beta -> joint orientation (crystal -> specimen) -> nearest reachable zone, approached directly (stage angles from
+    the orientation) -> pattern there, joint fit again, until the remaining move is < tol_mrad. A pattern without
+    a crystal (fewer than min_spots spots) triggers a beam-shift spot search. mats: candidate materials (the best
+    joint score wins). Ends in imaging mode. Returns dict(alpha, beta, uvw, err_mrad (predicted), n, score, mat)."""
+    from autoscript_tem_microscope_client.enumerations import ProjectorMode
+    O = _orient()
+    obs = []; n = [0]; pxi_ = [None]
+    def take(a, b):
+        tilt_abs(m, a, b)
+        if recentre is not None:
+            recentre()
+        pat, pxi = nbd_pattern(m, log=log); n[0] += 1; pxi_[0] = pxi
+        P = O.prepare(pat)
+        if len(P["spots"]) < min_spots:
+            log("  general: %d spots at (%.2f, %.2f): spot search" % (len(P["spots"]), a, b))
+            r = nbd_search_spots(m, min_spots=min_spots, log=log)
+            if r is not None:
+                P = r[0]
+        m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+        if len(P["spots"]) >= min_spots:
+            obs.append((P, a, b))
+        log("  general: pattern %d at (%.2f, %.2f): %d spots" % (n[0], a, b, len(P["spots"])))
+        return P
+    def fit(prior=None):
+        mpp = pxi_[0] * LAM_NM * 1e3; best = None
+        for mat in mats:
+            r = O.estimate_joint(obs, pxi_[0], mpp, mat, off=fit.off, Rs_prior=prior if mat == fit.mat else None)
+            r["mat"] = mat
+            if best is None or r["score"] > best["score"]:
+                best = r
+        if fit.off is None:
+            fit.off = best["off"]
+        fit.mat = best["mat"]
+        return best
+    fit.off = None; fit.mat = None
+    p = m.specimen.stage.position; a0, b0 = math.degrees(p.a), math.degrees(p.b)
+    try:
+        take(a0, b0); take(a0 + d_test, b0); take(a0, b0 + d_test)
+        if len(obs) < 2:
+            log("  general: fewer than 2 patterns with a crystal, stop"); return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
+        r = fit(); M = O.material(r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
+        for it in range(max_iter):
+            z = pick_zone(r["Rs"], M, ab, prefer=zone)
+            if z is None:
+                log("  general: no zone within the tilt limits"); break
+            zone = z[0]
+            uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
+            err = float(np.hypot(*e))
+            log("  general %d: %s score %.3f t %.0f per %s: zone %s at (%.2f, %.2f), %.1f mrad from (%.2f, %.2f)" % (
+                it, r["mat"], r["score"], r["t"], np.round(r["per"], 2), list(zone), z[1][0], z[1][1], err, ab[0], ab[1]))
+            if err < tol_mrad:
+                break
+            ab = z[1]; take(*ab)
+            r = fit(prior=r["Rs"]); M = O.material(r["mat"])
+        uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
+        err = float(np.hypot(*e))
+    finally:
+        m.optics.projector_mode = ProjectorMode.IMAGING; imaging_beam(m)
+    return dict(alpha=ab[0], beta=ab[1], uvw=list(zone) if zone else None, err_mrad=err, n=n[0], score=r["score"], mat=r["mat"])
+
 
 def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
     """Whole zone-axis step for the solution (particle centred beforehand, e.g. by zoom_and_centre):
