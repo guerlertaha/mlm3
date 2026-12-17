@@ -1,0 +1,12 @@
+[my_solution    60 s]   wobbler 46000 x: focus at readback +933 nm (spread 956 nm, 8 points)
+[my_solution    60 s]   wobbler: spread > 150 nm, rejected
+[my_solution    60 s] height (coarse): False
+[my_solution    63 s]   overview 46000 x tile 0: 2 objects, pick at 122 px from centre
+[my_solution    76 s]   centre 46000 x it 0: offset 35.6 px (gain 1.00)
+[my_solution    79 s]   centre 46000 x it 1: offset 34.3 px (gain 1.00)
+[my_solution    82 s]   centre 46000 x it 2: offset 19.6 px (gain 1.00)
+[my_solution    85 s]   centre 46000 x it 3: offset 10.6 px (gain 1.00)
+[my_solution    88 s]   centre 46000 x it 4: offset 15.7 px (gain 1.00)
+[my_solution    91 s]   centre 46000 x it 5: offset 4.3 px (gain 1.00)
+[my_solution    91 s]   overview: centring at 46000 x failed
+[my_solution    91 s] search: {'r_px': 121.55040106885703}

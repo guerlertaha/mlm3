@@ -1,0 +1,35 @@
+[my_solution    62 s]   wobbler 46000 x: focus at readback +18024 nm (spread 15 nm, 8 points)
+[my_solution    62 s] height (coarse): True
+[my_solution    69 s]   overview 46000 x tile 0: 3 objects, pick at 173 px from centre
+[my_solution    85 s]   centre 46000 x it 0: offset 9.9 px (gain 1.00)
+[my_solution    88 s]   centre 46000 x it 1: offset 15.9 px (gain 1.00)
+[my_solution    92 s]   centre 46000 x it 2: offset 3.8 px (gain 1.00)
+[my_solution    92 s] search: {'r_px': 172.72087308718653}
+[my_solution   147 s]   wobbler 46000 x: focus at readback -112 nm (spread 57 nm, 8 points)
+[my_solution   154 s]   centre 46000 x it 0: offset 4.7 px (gain 1.00)
+[my_solution   157 s]   centre 46000 x it 1: offset 6.5 px (gain 1.00)
+[my_solution   160 s]   centre 46000 x it 2: offset 10.8 px (gain 0.50)
+[my_solution   163 s]   centre 46000 x it 3: offset 11.1 px (gain 0.50)
+[my_solution   167 s]   centre 46000 x it 4: offset 11.1 px (gain 0.50)
+[my_solution   170 s]   centre 46000 x it 5: offset 11.5 px (gain 0.50)
+[my_solution   176 s]   centre 46000 x it 0: offset 9.6 px (gain 0.50)
+[my_solution   179 s]   centre 46000 x it 1: offset 3.5 px (gain 0.50)
+[my_solution   179 s]   zoom 46000 x: centred True
+[my_solution   189 s]   centre 120000 x it 0: offset 16.8 px (gain 1.00)
+[my_solution   193 s]   centre 120000 x it 1: offset 12.7 px (gain 1.00)
+[my_solution   198 s]   centre 120000 x it 2: offset 6.5 px (gain 1.00)
+[my_solution   202 s]   centre 120000 x it 3: offset 17.1 px (gain 1.00)
+[my_solution   207 s]   centre 120000 x it 4: offset 26.9 px (gain 1.00)
+[my_solution   211 s]   centre 120000 x it 5: offset 22.2 px (gain 1.00)
+[my_solution   211 s]   zoom 120000 x: centred False
+[my_solution   211 s] zoom: False
+[my_solution   225 s]   calibration at 245000 x rejected (scale 0.68-1.06 px)
+[my_solution   238 s]   calibration at 245000 x rejected (scale 0.82-1.42 px)
+[my_solution   241 s]   thickness grid 6-12 nm (cube 8 nm)
+[my_solution   245 s]   centre 245000 x it 0: offset 13.5 px (gain 1.00)
+[my_solution   250 s]   centre 245000 x it 1: offset 7.4 px (gain 0.50)
+[my_solution   254 s]   centre 245000 x it 2: offset 7.1 px (gain 0.50)
+[my_solution   258 s]   centre 245000 x it 3: offset 14.6 px (gain 0.50)
+[my_solution   262 s]   centre 245000 x it 4: offset 18.7 px (gain 0.50)
+[my_solution   266 s]   centre 245000 x it 5: offset 19.0 px (gain 0.50)
+[my_solution   305 s]   nbd beam 8300 x I 0.5600: r 2097 nm, off 82.9 px, current nan e/s
