@@ -1,0 +1,66 @@
+/Users/erkin/hackathon/MLM3_Challenges/mlm3/zone_axis.py:95: DeprecationWarning: The function 'unblank' is deprecated and will be removed in version 1.21
+  m.optics.unblank()
+[my_solution     7 s]   wobbler 46000 x: focus at readback -218 nm (spread 1789 nm, 8 points)
+[my_solution     7 s]   wobbler: spread > 150 nm, rejected
+[my_solution     7 s] height (coarse): False
+[my_solution     8 s]   overview 46000 x tile 0: 71 objects, pick at 84 px from centre
+[my_solution    10 s]   centre 46000 x it 0: offset 32.2 px (gain 1.00)
+[my_solution    11 s]   centre 46000 x it 1: offset 8.5 px (gain 1.00)
+[my_solution    11 s]   centre 46000 x it 2: offset 2.1 px (gain 1.00)
+[my_solution    11 s] search: {'r_px': 83.6211695684771}
+[my_solution    16 s]   wobbler 46000 x: focus at readback -541 nm (spread 516 nm, 8 points)
+[my_solution    16 s]   wobbler: spread > 150 nm, rejected
+[my_solution    16 s]   zoom 46000 x: centred True
+[my_solution    19 s]   centre 120000 x it 0: offset 5.5 px (gain 1.00)
+[my_solution    21 s]   centre 120000 x it 1: offset 8.6 px (gain 0.50)
+[my_solution    22 s]   centre 120000 x it 2: offset 9.6 px (gain 0.50)
+[my_solution    24 s]   centre 120000 x it 3: offset 4.7 px (gain 0.50)
+[my_solution    25 s]   centre 120000 x it 4: offset 1.6 px (gain 0.50)
+[my_solution    25 s]   zoom 120000 x: centred True
+[my_solution    27 s]   zoom 245000 x: centred True
+[my_solution    30 s]   centre 410000 x it 0: offset 15.9 px (gain 0.50)
+[my_solution    32 s]   centre 410000 x it 1: offset 7.4 px (gain 0.50)
+[my_solution    34 s]   centre 410000 x it 2: offset 14.5 px (gain 0.50)
+[my_solution    35 s]   centre 410000 x it 3: offset 12.7 px (gain 0.50)
+[my_solution    37 s]   centre 410000 x it 4: offset 17.7 px (gain 0.50)
+[my_solution    39 s]   centre 410000 x it 5: offset 12.3 px (gain 0.50)
+[my_solution    39 s]   zoom 410000 x: centred False
+[my_solution    39 s] zoom: False
+[my_solution    41 s]   centre 245000 x it 0: offset 21.5 px (gain 1.00)
+[my_solution    43 s]   centre 245000 x it 1: offset 24.4 px (gain 1.00)
+[my_solution    45 s]   centre 245000 x it 2: offset 24.1 px (gain 1.00)
+[my_solution    46 s]   centre 245000 x it 3: offset 30.0 px (gain 1.00)
+[my_solution    48 s]   centre 245000 x it 4: object not found near the expected place
+[my_solution    54 s]   nbd beam 8300 x I 0.5600: r 2108 nm, off 0.0 px, current 2.27e+08 e/s
+[my_solution    60 s]   condenser stig round 0: |e| 0.854 -> 0.495, step (+0.103, +0.498), g 1.000
+[my_solution    61 s]   condenser stig round 1: |e| 0.495 -> 0.209, step (-0.060, -0.220), g 1.000
+[my_solution    61 s]   condenser stig round 2: |e| 0.209 -> 0.079, step (+0.010, +0.038), g 0.500
+[my_solution    62 s]   condenser stig round 3: |e| 0.079 -> 0.059, step (+0.002, +0.006), g 0.250
+[my_solution    63 s]   condenser stig: |e| 0.059
+[my_solution    66 s]   nbd beam 21500 x I 0.5000: r 560 nm, off 0.2 px, current 2.28e+08 e/s
+[my_solution    68 s]   nbd beam 46000 x I 0.4848: r 161 nm, off 0.2 px, current 2.29e+08 e/s
+[my_solution    70 s]   nbd beam 120000 x I 0.4814: r 72 nm, off 0.0 px, current 2.29e+08 e/s
+[my_solution    75 s]   nbd beam 245000 x I 0.4799: r 29 nm, off 0.0 px, current 2.29e+08 e/s
+[my_solution    78 s]   nbd beam: I 0.4795, r 15.6 nm, centred to 0.0 px at 245000 x
+[my_solution    84 s]   nbd dose: 9.88e+03 e/px/s at 590 mm -> CL 460 mm, 1.63e+04 e/px/s
+[my_solution    86 s]   general: pattern 1 at (0.00, 0.00): 11 spots
+[my_solution    94 s]   general: pattern 2 at (1.00, 0.00): 11 spots
+[my_solution   100 s]   general: 0 spots at (0.00, 1.00): spot search
+[my_solution   107 s]   nbd spot search: 15 spots at beam shift Point(x=-2.820443e-08, y=1.4235819e-06)
+[my_solution   108 s]   general: pattern 3 at (0.00, 1.00): 15 spots
+[my_solution   115 s]   general 0: Au score 0.983 t 4 per [0.99 0.99 0.98] off [-35.4  36.7]: zone [1, 1, 3] at (-0.29, -6.57), 133.0 mrad from (0.00, 1.00)
+[my_solution   122 s]   general: pattern 4 at (-0.15, -3.00): 6 spots
+[my_solution   131 s]   general 1: Au score 0.969 t 4 per [0.98 0.99 0.97 0.9 ] off [-35.4  36.7]: zone [3, 1, -1] at (-0.02, -6.70), 64.7 mrad from (-0.15, -3.00)
+[my_solution   138 s]   general: 0 spots at (-0.02, -6.70): spot search
+[my_solution   146 s]   nbd spot search: 2 spots at beam shift Point(x=-3.3209905e-08, y=1.4322495e-06)
+[my_solution   146 s]   general: pattern 5 at (-0.02, -6.70): 2 spots
+[my_solution   155 s]   general 2: Au score 0.969 t 4 per [0.98 0.99 0.97 0.9  0.98] off [-35.4  36.7]: zone [1, -1, -3] at (-0.02, -6.70), 0.0 mrad from (-0.02, -6.70)
+[my_solution   156 s]   centre by beam shift: particle at [-18.1  10.5] px (10.0 nm) -> stage move [-6.1  7.3] nm
+[my_solution   156 s]   zone axis: {'alpha': -0.015931999696302712, 'beta': -6.698801123873127, 'uvw': [1, -1, -3], 'err_mrad': 0.04519935998689241, 'n': 5, 'score': np.float64(0.9689432253270426), 'mat': 'Au', 'seconds': 117.4190502166748}
+[my_solution   156 s] zone axis: {'alpha': -0.015931999696302712, 'beta': -6.698801123873127, 'uvw': [1, -1, -3], 'err_mrad': 0.04519935998689241, 'n': 5, 'score': np.float64(0.9689432253270426), 'mat': 'Au', 'seconds': 117.4190502166748}
+[my_solution   168 s]   wobbler 245000 x: focus at readback -11 nm (spread 7 nm, 8 points)
+[my_solution   169 s] focus: readback -71 nm
+[my_solution   194 s] saved zone_axis_runs/Au_on_holey_carbon/Au_on_holey_carbon_hrtem_a-0.05_b-6.75_1797474520.npy
+{"sample": "Au_on_holey_carbon", "found": true, "centre_offset_fraction": 0.24307173038725124, "misorientation_mrad": 0.8279290713197656, "zone_axis": [-1, -1, -3], "alpha_deg": -0.054823079308454176, "beta_deg": -6.750552230106092, "n_images": 1, "defocus_error_nm": -13.7, "focus": 0.863, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 193.6, "score": 0.7148711971720915, "eucentric_error_start_um": 3.552713678800501e-15, "error": null, "eucentric_error_end_um": 3.552713678800501e-15}
+
+score 0.0894
