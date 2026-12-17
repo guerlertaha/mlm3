@@ -150,5 +150,8 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
   data. The fix is a metric with both precision and recall. Five patterns never hurt and helped twice (kept).
 - **Shorten the NBD set-up.** It takes 2.5–5 min on small cubes and 4.5–9 min on lacey (condenser stigmation, centring
   at 8.3 kx). Halving it gives lacey about +8 % relative through the time factor.
+- **Ag prisms: zone prior together with origin ranking.** A live test that limited the joint fit to ⟨111⟩ zones
+  converged with score 0.92–0.97 on a zone 79 mrad from the truth, because the pattern origin (Friedel centre) was
+  wrong by 288 px. A zone prior only helps if origin candidates with a small offset are tried first (not kept).
 - **Midpoint centring for elongated objects** (needles, nanotubes): find both tips at 46 kx, centre each at 410 kx,
   move to the mean of the two stage positions.
