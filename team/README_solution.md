@@ -99,5 +99,10 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
 - **Ag prisms:** the patterns seem dominated by hBN / support. The fit gives a wrong orientation, so the prism stays
   at the start tilt.
 - **Needles / nanotubes:** the score needs the midpoint of a 0.15–1.5 µm object within ±23 nm at 660 kx, and there is
-  no zone estimator for ZnO / graphite. We did not attempt these (planned: two-tip midpoint centring).
+  no zone estimator for ZnO / graphite. Search and centring run (nanotubes: Hessian ridge + Hough line detector,
+  25-tile spiral at 46 kx, −14 µm; needles: ridge segments at 8.3 kx), but they centre a segment, not the object
+  midpoint, so "found" fails (planned: two-tip midpoint centring).
+- **Laue-circle / Kikuchi estimate (tried, dropped):** on twin NBD patterns far from the zone the visible spots are
+  mostly Friedel pairs g/−g rather than the Laue arc, so the tilt magnitude is not measurable. The pair normal gives
+  the direction (MgO ~4° median error), but the sign is a coin flip. Kikuchi lines are too weak for 5–60 nm particles.
 - **Wall time:** 200–800 s per specimen (time factor 0.7–0.9), dominated by the NBD beam set-up (~3 min).
