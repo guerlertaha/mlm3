@@ -49,3 +49,12 @@ Rules:
 ## 6. Elongated objects (needles, nanotubes)
 - Find both tips at 46 kx, centre each at 410 kx, and move to the mean of the two stage positions. This needs live work,
   so it comes only after 1–3.
+
+## 7. Ag tracking from 8.3 to 245 kx (owner pc2)
+- **Evidence:** the final Ag run (seed 2032) lost the prism during the zoom.
+  - Centring oscillated at 8.3 kx.
+  - At 46 kx: "object not found near the expected place" ×3.
+  - At 120/245 kx: nothing detected. The NBD then landed on empty film (0 spots).
+- **Offline:** the 46/120/245 kx frames of Ag runs, if saved. Compare `find_dark`, the Hessian and template
+  matching (a template from the previous magnification, scaled).
+- **Pass:** the prism is detected within 20 px of truth in ≥ 4 of 5 frames.
