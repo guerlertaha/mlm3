@@ -94,6 +94,9 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
   an edge.
 - **Thick crystals:** the MgO intensity fit is ambiguous for lacey cubes (25 ± 9 nm, beyond the original thickness
   grid of 6–33 nm). Lacey now uses a 6–60 nm grid, untested at the freeze.
+- **Sign ambiguity in the MgO fit:** some low-residual fits return roughly −v instead of v (the mirrored minimum).
+  The loop then steps the wrong way, sees "worse", and returns. The same seed converged to 0.57 mrad in one run and
+  diverged in another.
 - **Dense specimens** (Au, powder): the 12–15 nm NBD beam can cover two particles, which gives mixed patterns and a
   confident but wrong fit.
 - **Ag prisms:** the patterns seem dominated by hBN / support. The fit gives a wrong orientation, so the prism stays
