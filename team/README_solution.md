@@ -1,4 +1,4 @@
-# Challenge 3.11 — automated zone-axis alignment: our solution  (DRAFT, results filled in after the final run)
+# Challenge 3.11 — automated zone-axis alignment: our solution
 
 Entry point: `team/my_solution.py` (`run(microscope, sample, out_dir)`). It needs `lib_tem.py`, `nbd_fit.py` and
 `nbd_orient.py` in the same folder. Dependencies: numpy, scipy, scikit-image (nanotube detector only) and the
@@ -85,18 +85,22 @@ python -m mlm3.zone_axis ../<this repo>/team/my_solution.py --samples MgO_small_
 
 ## Results (seeds 2026 + i, i = position in the specimen list)
 
-_Final run 05:05–05:55, filled in after the run: `python team/final_total.py`._
+_Final run 2026-12-17, 04:51–05:33, code at commit 1d4d4db (tag `final-1d4d4db`), logs in `team/results/final_<specimen>.log`, total from `python team/final_total.py team/results/final_*.log`. θ is to the zone nearest the object the scorer found nearest the centre, so it is shown even when "found" is no._
 
 | specimen | seed | found | θ (mrad) | focus | time (s) | score |
 |---|---|---|---|---|---|---|
-| Au_on_holey_carbon | 2026 | | | | | |
-| MgO_cubes_on_lacey | 2027 | | | | | |
-| MgO_small_cubes | 2028 | | | | | |
-| FeOx_core_shell | 2029 | | | | | |
-| nanotubes_on_lacey | 2030 | | | | | |
-| needles_on_holey | 2031 | | | | | |
-| Ag_nanoprisms | 2032 | | | | | |
-| MgO_Au_ZnO_powder | 2033 | | | | | |
+| Au_on_holey_carbon | 2026 | yes | 23.7 | 0.94 | 291 | 0.000 |
+| MgO_cubes_on_lacey | 2027 | no | 60.1 | 0.97 | 1070 | 0.000 |
+| MgO_small_cubes | 2028 | no | 138.9 | 0.86 | 809 | 0.000 |
+| FeOx_core_shell | 2029 | yes | 1.6 | 0.86 | 539 | 0.560 |
+| nanotubes_on_lacey | 2030 | no | – | 0.75 | 80 | 0.000 |
+| needles_on_holey | 2031 | no | – | 0.98 | 88 | 0.000 |
+| Ag_nanoprisms | 2032 | no | – | 0.44 | 322 | 0.000 |
+| MgO_Au_ZnO_powder | 2033 | no | 61.9 | 0.83 | 452 | 0.000 |
+
+**Total (mean over the 8 specimens): 0.070.** No crash or exception in any run. Only FeOx scored (0.560).
+- Au, small cubes: lost on the zone step (wrong joint-fit zone; ambiguous MgO fit).
+- Lacey, powder, Ag, needles, nanotubes: lost earlier, in detection/tracking during the zoom.
 
 Best single results during development, at these seeds:
 - Au 0.715 (θ 0.8 mrad, 194 s).

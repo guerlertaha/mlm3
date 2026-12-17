@@ -1,3 +1,5 @@
+**Solution write-up: [team/README_solution.md](team/README_solution.md)**
+
 # MLM3 Hackathon — Challenge 3.11 (zone-axis alignment), team workspace
 
 Ortak çalışma alanı / Gemeinsamer Arbeitsbereich für Challenge 3.11 von
