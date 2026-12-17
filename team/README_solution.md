@@ -5,24 +5,41 @@ Entry point: `team/my_solution.py` (`run(microscope, sample, out_dir)`). It need
 AutoScript client. The solution uses only AutoScript calls and camera frames. It reads no twin ground truth: we
 used truth only in development scripts (`diag_track.py`, `test_*`, `collect_*`), which the solution does not import.
 
+## Rules we kept
+- Only AutoScript calls and camera frames. No `twin.*` configuration reads, no `twin.mtruth` / `twin.metrics`, no
+  `multiscale` truth. A grep of the four solution files finds `twin.` only in one comment (`lib_tem.py`, origin of
+  `SCHERZER_NM`).
+- Lattices, structure factors (Molière f(s)) and zone tables are hand-coded in `nbd_orient.py` and `nbd_fit.py`.
+- Calibration constants come from practice seeds: `SCHERZER_NM = −60.7` (300 kV and Cs) and the start tilt Jacobian
+  `J_TILT0`.
+
 ## Installation
-1. Set up the twin and the challenge repository as described in the MLM3_Challenges / EDMORE instructions. The TEM
-   twin must listen on port 7524.
-2. `pip install -r requirements.txt` (pinned: numpy 2.4.6, scipy 1.17.1, scikit-image 0.26.0,
-   autoscript_tem_microscope_client 1.17.0, autoscript-core 1.3.0 from the EDMORE wheels).
-3. Run from the MLM3_Challenges root, so that `mlm3` imports:
+1. Clone this repository, [MLM3_Challenges](https://github.com/christophys/MLM3_Challenges) and EDMORE (main,
+   17 Dec or later) side by side: `../MLM3_Challenges`, `../EDMORE`.
+2. Install, with the AutoScript wheels from EDMORE (they are not on PyPI):
+   ```sh
+   pip install -r MLM3_Challenges/requirements.txt
+   pip install --find-links EDMORE/vendor/talos-twin/wheels -r <this repo>/requirements.txt
+   ```
+   Pinned: numpy 2.4.6, scipy 1.17.1, scikit-image 0.26.0, autoscript-core 1.3.0,
+   autoscript_tem_microscope_client 1.17.0, thermoscientific_logging 1.3.0.
+3. Start the TEM twin on port 7524, from `EDMORE/vendor/talos-twin`: `python -m tem_twin3 --headless`.
+4. Run from the MLM3_Challenges root, so that `mlm3` imports. The four `.py` files must stay in one folder;
+   `my_solution.py` adds that folder to `sys.path`.
 
 ```sh
-python -m mlm3.zone_axis <path>/team/my_solution.py --seed 2026            # all specimens
-python -m mlm3.zone_axis <path>/team/my_solution.py --samples MgO_small_cubes --seed 2028
+cd MLM3_Challenges
+python -m mlm3.zone_axis ../<this repo>/team/my_solution.py --seed 2026                     # all 8 specimens
+python -m mlm3.zone_axis ../<this repo>/team/my_solution.py --samples MgO_small_cubes --seed 2028
 ```
 
 ## Hardware and time per seed
 - pc1: Windows 11, AMD Ryzen 7 4700U (8 cores), 24 GB RAM, Python 3.11.6, twin `lod=auto`.
-- pc2: macOS, Apple Silicon.
+- pc2: macOS 26.5, Apple M1, 8 GB RAM, Python 3.11.15, twin headless.
 - Wall time per specimen (development runs): Au 170–200 s, FeOx 180–320 s, Ag 330–610 s, MgO 600–800 s,
   needles / nanotubes 150–300 s.
-- **One seed (all 8 specimens) takes about 60–75 min** on either machine.
+- **One seed (all 8 specimens in sequence) takes about 60–75 min** on either machine. The final run gives the exact
+  sum (see Results). The score divides by (1 + t / 1800 s) per specimen.
 
 ## Pipeline (per specimen)
 
@@ -32,7 +49,7 @@ python -m mlm3.zone_axis <path>/team/my_solution.py --samples MgO_small_cubes --
 | 1 | coarse height | Focus wobbler at 46 kx: image shift between beam tilts ±t, sub-pixel correlation, median over several defocus offsets. Rejected if the spread is > 150 nm. True defocus = height error + readback, so the measured Gaussian-focus readback gives the z move (start errors 16–70 µm → < 0.1 µm). |
 | 2 | search | Detector for each specimen: Hessian blobs (cubes, spheres), dark-mass spots (`find_dark`, Ag prisms), ridge segments (needles), a tube detector (nanotubes). Square-spiral tiling when the field is empty; the candidate is confirmed at 46 kx. Powder: largest compact blob (`pick_big`, the MgO cube rather than Au spheres). |
 | 3 | fine height | Wobbler again, on the object, then recentre. |
-| 4 | zoom | Recentre at each step: 46 → 120 (→ 245) kx. The step uses defocused frames, checked stage calibration, closed-loop centring and a size filter against the previous step. |
+| 4 | zoom | Recentre at each step. Default ladder 46 → 120 → 245 → 410 kx (Au, FeOx, needles, nanotubes); MgO samples stop at 120 kx (lacey 245 kx), because the zone step centres at 245 kx itself; Ag stops at 245 kx. The step uses defocused frames, checked stage calibration, closed-loop centring and a size filter against the previous step. |
 | 5 | zone axis | Nano-beam diffraction (NBD); see below. Ends in imaging mode with the imaging beam. |
 | 6 | focus | Wobbler at 245 kx on the particle → Gaussian focus + Scherzer (−60.7 nm at 300 kV). |
 | 7 | HRTEM | 660 kx frame saved as `.npy`. Any exception in steps 0–6 is caught; an HRTEM frame is always written. |
@@ -101,10 +118,15 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
   - So a low-residual fit can return the mirrored tilt. The loop then steps the wrong way, sees "worse" and returns.
     The same seed converged to 0.57 mrad in one run and diverged in another.
   - Fix (not done): resolve the sign with a known stage step, keeping both hypotheses until the first step.
-- **Dense specimens** (Au, powder): the 12–15 nm NBD beam can cover two particles, which gives mixed patterns and a
-  confident but wrong fit.
-- **Ag prisms:** the patterns seem dominated by hBN / support. The fit gives a wrong orientation, so the prism stays
-  at the start tilt.
+- **Sparse patterns on small particles** (Au, 8–16 nm): 3–7 spots per pattern give a joint score of 0 or a wrong
+  fit. The frozen code takes two extra patterns (−1° α, −1° β) when the first fit is weak: Au 2026 went from
+  θ 89 to 3.1 mrad in a live test.
+- **Powder:** neighbouring Au spheres and ZnO rods disturb both the 245 kx centring and the MgO fit; only the MgO
+  cubes have a zone estimator.
+- **Ag prisms:** the patterns seem dominated by hBN / support. The fit gives a wrong orientation, finds no ⟨111⟩
+  within 6°, and the prism stays at the start tilt (found kept, θ 30–60 mrad).
+- **Final focus step:** the 245 kx wobbler and the defocus change can move the field by ~10 nm (Au diag: 9 → 19 →
+  13 nm), against a tolerance of ±23 nm at 660 kx.
 - **Needles / nanotubes:** the score needs the midpoint of a 0.15–1.5 µm object within ±23 nm at 660 kx, and there is
   no zone estimator for ZnO / graphite. Search and centring run (nanotubes: Hessian ridge + Hough line detector,
   25-tile spiral at 46 kx, −14 µm; needles: ridge segments at 8.3 kx), but they centre a segment, not the object
