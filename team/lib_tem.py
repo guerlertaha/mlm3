@@ -1511,9 +1511,9 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
         if sample == "MgO_cubes_on_lacey":
             # lacey cubes 15-45 nm lie flat (thickness ~ edge), beyond the default grid 6-33 nm: run 9 gave
             # inconsistent fits (13-101 mrad at one tilt) -> thickness grid around the measured size (koord 488db78)
-            dd = float(p0.get("d_nm") or 30.0)
-            _nf().TS = np.arange(max(6.0, 0.6 * dd), 1.6 * dd + 0.1, 2.0)   # d_nm is quantised (5 scales)
-            log("  thickness grid %.0f-%.0f nm (cube %.0f nm)" % (_nf().TS[0], _nf().TS[-1], dd))
+            # fixed wide grid: the measured d_nm is unreliable (run 12: 8 nm on a lacey cube -> grid 6-12 nm)
+            _nf().TS = np.arange(6.0, 61.0, 3.0)
+            log("  thickness grid %.0f-%.0f nm" % (_nf().TS[0], _nf().TS[-1]))
         centre_on(m, mag, p0, defocus_um=-2.0, t=1.0, log=log)
     ref = make_ref(m, mag)
     rc = lambda: recentre_ref(m, ref, log=log)
