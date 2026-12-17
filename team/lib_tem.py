@@ -701,7 +701,7 @@ def _centre_beam(m, J, n=512, t=None, tol_px=2.0, it=4):
         defl.beam_shift = Point(b.x + float(db[0]), b.y + float(db[1]))
     return d
 
-def condenser_stig(m, J, log=print, delta=0.1, rounds=3):
+def condenser_stig(m, J, log=print, delta=0.1, rounds=6):
     """Round the beam disc with the condenser stigmator: ellipticity vector e (second moments of the lit disc) is
     ~linear in the stigmator error; Jacobian from two test steps, then solve; a few rounds. Run on a disc a few hundred
     px wide, near (not at) the crossover, where astigmatism shows most."""
@@ -713,24 +713,52 @@ def condenser_stig(m, J, log=print, delta=0.1, rounds=3):
             log("  condenser stig: %s" % ("beam lost" if d is None else "disc at the edge (r %.0f px, e %s)" % (d["r"], np.round(d["e"], 2))))
             return None
         return d["e"]
-    for k in range(rounds):
-        s0 = st.condenser_stigmator; e0 = e_at()
-        if e0 is None:
-            return False
-        if np.hypot(*e0) < 0.02:
-            break
+    # Jacobian once, then damped iterations (rule pc1 + Taha, 2026-12-17_0250): g halves when |e| does not drop
+    # below 0.9 |e_prev| or the step flips sign (limit cycle seen on lacey: |e| 0.91, steps +-0.76 each round);
+    # a worse round is undone; two good rounds (|e| < 0.5 |e_prev|) double g (max 1); damped Broyden on J.
+    s0 = st.condenser_stigmator; e0 = e_at()
+    if e0 is None:
+        return False
+    if np.hypot(*e0) >= 0.02:
         cols = []
         for dx, dy in ((delta, 0.0), (0.0, delta)):
             st.condenser_stigmator = Point(s0.x + dx, s0.y + dy); _cut_exposure(); e1 = e_at()
             if e1 is None:
                 st.condenser_stigmator = s0; return False
             cols.append((e1 - e0) / delta)
+        st.condenser_stigmator = s0
         Js = np.array(cols).T
-        ds = -np.linalg.lstsq(Js, e0, rcond=None)[0]
-        ds = ds * min(1.0, 0.8 / max(np.hypot(*ds), 1e-9))
-        st.condenser_stigmator = Point(s0.x + float(ds[0]), s0.y + float(ds[1])); _cut_exposure()
-        log("  condenser stig round %d: |e| %.3f -> step (%+.3f, %+.3f)" % (k, np.hypot(*e0), ds[0], ds[1]))
-        delta = max(0.02, delta / 2)
+        g = 1.0; good = 0; ds_prev = None; s_cur, e_cur = s0, e0; flat = 0
+        for k in range(rounds):
+            ds = -np.linalg.lstsq(Js, e_cur, rcond=None)[0]
+            ds = g * ds * min(1.0, 0.8 / max(np.hypot(*ds), 1e-9))     # clip first, then gain: g must act on big steps too
+            st.condenser_stigmator = Point(s_cur.x + float(ds[0]), s_cur.y + float(ds[1])); _cut_exposure()
+            e1 = e_at()
+            if e1 is None:
+                st.condenser_stigmator = s_cur; _cut_exposure(); break
+            n0, n1 = float(np.hypot(*e_cur)), float(np.hypot(*e1))
+            log("  condenser stig round %d: |e| %.3f -> %.3f, step (%+.3f, %+.3f), g %.3f" % (k, n0, n1, ds[0], ds[1], g))
+            if np.hypot(*ds) > 1e-3:
+                Jn = Js + 0.5 * np.outer((e1 - e_cur) - Js @ ds, ds) / float(ds @ ds)
+                if np.linalg.cond(Jn) < 20:
+                    Js = Jn
+            flat = flat + 1 if (n0 > 0.5 and abs(n1 - n0) < 0.01) else 0
+            if flat >= 2:                                    # saturated (line focus): no gradient, coordinate search below
+                st.condenser_stigmator = s_cur; _cut_exposure(); break
+            flip = ds_prev is not None and float(ds @ ds_prev) < 0
+            if n1 > n0:                                      # worse: undo
+                st.condenser_stigmator = s_cur; _cut_exposure()
+                g = max(0.125, g / 2); good = 0; ds_prev = None
+            else:
+                s_cur, e_cur = st.condenser_stigmator, e1; ds_prev = ds
+                if n1 > 0.9 * n0 or flip:
+                    g = max(0.125, g / 2); good = 0
+                elif n1 < 0.5 * n0:
+                    good += 1
+                    if good >= 2:
+                        g = min(1.0, 2 * g); good = 0
+            if float(np.hypot(*e_cur)) < 0.02:
+                break
     e = e_at()
     if e is not None and np.hypot(*e) > 0.1:
         # a line focus saturates e: the linear model fails; coordinate search on |e| instead
@@ -1104,7 +1132,7 @@ def align_loop(m, recentre=None, max_iter=10, log=print, cryst="MgO", estimator=
             bad = 0
             ny = float(np.hypot(*y))
             if prev is not None:
-                ab0, y0, du0, yp = prev; ny0 = float(np.hypot(*y0))
+                ab0, y0, du0, yp = prev[:4]; ny0 = float(np.hypot(*y0))
                 if np.hypot(*(y - yp)) > max(5.0, 0.5 * ny0) and not prev[4:]:
                     log("  zone: innovation %.1f mrad: pattern again" % np.hypot(*(y - yp)))
                     prev = prev + (True,)

@@ -9,8 +9,8 @@ from autoscript_tem_microscope_client.enumerations import CameraType, ProjectorM
 import lib_tem as L
 m = za.connect(); cfg = m.service.autoscript.server.configuration
 truth = lambda: json.loads(cfg.get_value("twin.mtruth"))["last"]
-S = "MgO_small_cubes"
-for seed in [int(a) for a in sys.argv[1:]] or [11]:
+S = "MgO_cubes_on_lacey" if "--lacey" in sys.argv else "MgO_small_cubes"
+for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
     t = za.prepare(m, S, seed); cfg.get_value("twin.lod=meso"); L.SAMPLE = S
     try:
         m.specimen.stage.absolute_move(StagePosition(z=m.specimen.stage.position.z - t["eucentricZ_um"] * 1e-6))

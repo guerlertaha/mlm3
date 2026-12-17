@@ -9,7 +9,7 @@ from autoscript_tem_microscope_client.structures import StagePosition
 import lib_tem as L
 m = za.connect(); cfg = m.service.autoscript.server.configuration
 truth = lambda: json.loads(cfg.get_value("twin.mtruth"))["last"]
-S = "MgO_small_cubes"; OWN = "--own" in sys.argv
+S = "MgO_cubes_on_lacey" if "--lacey" in sys.argv else "MgO_small_cubes"; OWN = "--own" in sys.argv
 st = za.ms.material("MgO").structure
 for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
     t = za.prepare(m, S, seed); cfg.get_value("twin.lod=meso"); L.SAMPLE = S
@@ -53,8 +53,10 @@ for seed in [int(a) for a in sys.argv[1:] if a.isdigit()] or [11]:
         r = L.align_loop(m, recentre=own_centre if OWN else truth_centre)
         mz = mis()
         fr = json.loads(cfg.get_value("twin.camlog"))["frames"]
+        r = r or {}
+        est = r.get("err_mrad"); est = float("nan") if est is None else est   # None after a stop (e.g. poor fit at zone 0)
         print("seed %d RESULT: true misorientation %.1f mrad %s (estimate %.1f), %d patterns, align %.0f s, total %.0f s; camera over %d damage %d" % (
-            seed, mz[0], mz[1], r.get("err_mrad") or float("nan"), r["n"], time.time() - t1, time.time() - T0,
+            seed, mz[0], mz[1], est, r.get("n") or 0, time.time() - t1, time.time() - T0,
             sum(f["overexposed"] for f in fr), sum(f["damage_risk"] for f in fr)))
     finally:
         L.imaging_beam(m); cfg.get_value("twin.lod=auto"); cfg.get_value("twin.diffraction=progressive")
