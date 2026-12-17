@@ -1,7 +1,10 @@
-# Challenge 3.11 solution (team/my_solution.py + lib_tem.py, nbd_fit.py, nbd_orient.py), pinned (pc2, macOS, Python 3)
+# Challenge 3.11 solution (team/my_solution.py + lib_tem.py, nbd_fit.py, nbd_orient.py).
+# Pinned; tested with Python 3.11 (pc1: Windows, 3.11.6; pc2: macOS 26.5 Apple M1 8 GB, 3.11.15).
+# The AutoScript packages are not on PyPI: they come from EDMORE's wheels:
+#   pip install --find-links ../EDMORE/vendor/talos-twin/wheels -r requirements.txt
 numpy==2.4.6
 scipy==1.17.1
 scikit-image==0.26.0
-# AutoScript client of the TEM twin: pip install ../EDMORE/vendor/talos-twin/wheels/*.whl
 autoscript-core==1.3.0
 autoscript_tem_microscope_client==1.17.0
+thermoscientific_logging==1.3.0
