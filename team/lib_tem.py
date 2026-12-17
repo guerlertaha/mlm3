@@ -1249,6 +1249,7 @@ GENERAL_MATS = {"Au_on_holey_carbon": ["Au"], "FeOx_core_shell": ["Fe2O3_hematit
                 "needles_on_holey": ["ZnO"], "nanotubes_on_lacey": ["graphite"], "MgO_Au_ZnO_powder": ["MgO", "Au", "ZnO"]}
 TILT_LIMIT_DEG = 25.0                      # |alpha|, |beta| allowed for a target zone
 GEN_LAST = []                              # (pattern, alpha, beta, pxi) of the last align_general run (dev)
+GENERAL_MIN_SCORE = {"FeOx_core_shell": 0.7}  # joint-fit score needed to tilt (hematite model fits less well; 0 anyway)
 
 
 def _orient():
@@ -1310,7 +1311,7 @@ def nbd_search_spots(m, rings=((10.0, 6), (20.0, 8), (32.0, 10)), min_spots=2, l
 
 
 def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol_mrad=1.5, min_spots=2, max_step=4.0,
-                  time_budget=300.0):
+                  time_budget=300.0, min_score=0.8):
     """Zone-axis alignment for any crystal (nbd_orient): patterns at the start tilt and at +d_test in alpha and in
     beta -> joint orientation (crystal -> specimen) -> nearest reachable zone, approached directly (stage angles from
     the orientation) -> pattern there, joint fit again, until the remaining move is < tol_mrad. A pattern without
@@ -1370,8 +1371,8 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 recentre()
             return dict(alpha=a0, beta=b0, n=n[0], err_mrad=None)
         r = fit(); M = O.material(r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
-        if r["score"] < 0.8:
-            log("  general: joint score %.2f < 0.8 (no reliable crystal fit), stop at the start tilt" % r["score"])
+        if r["score"] < min_score:
+            log("  general: joint score %.2f < %.2f (no reliable crystal fit), stop at the start tilt" % (r["score"], min_score))
             tilt_abs(m, a0, b0)
             if recentre is not None:
                 recentre()
@@ -1396,7 +1397,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 dab = dab * max_step / ln
             ab = (ab[0] + float(dab[0]), ab[1] + float(dab[1])); take(*ab)
             r = fit(prior=r["Rs"]); M = O.material(r["mat"])
-            bad = [k for k, sc in enumerate(r["per"]) if sc < 0.8]
+            bad = [k for k, sc in enumerate(r["per"]) if sc < (0.8 if min_score >= 0.8 else min_score - 0.05)]
             if bad and len(obs) - len(bad) >= 2:            # a pattern of another particle / carbon: drop, refit
                 log("  general: dropping patterns %s (scores %s)" % (bad, [round(r["per"][k], 2) for k in bad]))
                 for k in reversed(bad):
@@ -1404,7 +1405,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
                 r = fit(prior=r["Rs"]); M = O.material(r["mat"])
         uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
         err = float(np.hypot(*e))
-        if r["score"] < 0.8 or (err is not None and err > 10.0):
+        if r["score"] < min_score or (err is not None and err > 10.0):
             # unreliable or not converged: zero credit for theta anyway -> back to the start tilt, keep "found"
             log("  general: final score %.2f / %.1f mrad: back to the start tilt (%.2f, %.2f)" % (r["score"], err, a0, b0))
             ab = (a0, b0); tilt_abs(m, a0, b0)
@@ -1493,7 +1494,7 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
     finally:
         imaging_beam(m)
     if general:
-        r = align_general(m, GENERAL_MATS[sample], recentre=rc, log=log)
+        r = align_general(m, GENERAL_MATS[sample], recentre=rc, log=log, min_score=GENERAL_MIN_SCORE.get(sample, 0.8))
     else:
         r = align_loop(m, recentre=rc, log=log, cryst=ZONE_CRYSTAL.get(sample, sample), estimator=estimator)
     r["seconds"] = time.time() - t0
