@@ -45,7 +45,8 @@ def height_coarse(m):
 
 
 # zoom ladders: (magnification, defocus um, exposure s). Nanotubes (~2.5 nm wide) need much stronger defocus.
-ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0), (245000, -3.0, 2.0), (410000, -2.0, 2.0))}
+ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0), (245000, -3.0, 2.0), (410000, -2.0, 2.0)),
+                  "Ag_nanoprisms": ((46000, -8.0, 2.0), (120000, -6.0, 2.0), (245000, -4.0, 2.0), (410000, -2.0, 2.0))}   # thin prisms
 
 
 ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey"}       # align_zone_axis fits rock-salt [001] (pc2)
@@ -113,7 +114,9 @@ def run(m, sample, out_dir):
         # 4. zoom in, recentring at each step. MgO: skipped, align_zone_axis centres at 245 kx itself (the 46 kx
         #    centring brings the cube within ~100 nm, inside the 245 kx field) and nbd_search covers +-24 nm.
         if sample in ZONE_SAMPLES:
-            steps["zoom"] = "skipped"
+            # only to 120 kx: a smaller jump into align_zone_axis' 245 kx centring (46 -> 245 kx jumped ~100 px
+            # on lacey and the tracking lost the cube among the strand edges)
+            steps["zoom"] = L.zoom_and_centre(m, zoom=L.ZOOM[:2], log=log)
         else:
             steps["zoom"] = L.zoom_and_centre(m, zoom=ZOOM_BY_SAMPLE.get(sample, L.ZOOM), log=log)
         log("zoom:", steps["zoom"])
