@@ -1403,6 +1403,8 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
             calibrate(m, mag, -2.0, t=1.0)
     im, px = search_shot(m, mag, defocus_um=-2.0, t=1.0); _PX[round(mag)] = px
     ps = find_objects(im, px)
+    if sample == "MgO_Au_ZnO_powder":       # MgO cube, not an Au sphere (~9 nm) next to it (koord, 0705)
+        ps = [p for p in ps if p.get("d_nm", 0) >= 18.0] or ps
     if ps:
         c = (im.shape[0] / 2.0, im.shape[1] / 2.0)
         p0 = min(ps, key=lambda p: math.hypot(p["y"] - c[0], p["x"] - c[1]))
