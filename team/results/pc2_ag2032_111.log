@@ -1,0 +1,70 @@
+/Users/erkin/hackathon/MLM3_Challenges/mlm3/zone_axis.py:95: DeprecationWarning: The function 'unblank' is deprecated and will be removed in version 1.21
+  m.optics.unblank()
+[my_solution    12 s]   wobbler 46000 x: focus at readback -14481 nm (spread 42 nm, 8 points)
+[my_solution    12 s] height (coarse): True
+[my_solution    14 s]   overview 8300 x tile 0: 114 objects, pick at 83 px from centre
+[my_solution    20 s]   centre 8300 x it 0: offset 10.7 px (gain 1.00)
+[my_solution    22 s]   centre 8300 x it 1: offset 4.9 px (gain 1.00)
+[my_solution    23 s]   centre 8300 x it 2: offset 0.7 px (gain 1.00)
+[my_solution    24 s]   overview: candidate 0: nothing near the centre at 46 kx
+[my_solution    27 s]   centre 8300 x it 0: offset 60.2 px (gain 1.00)
+[my_solution    28 s]   centre 8300 x it 1: offset 4.5 px (gain 1.00)
+[my_solution    30 s]   centre 8300 x it 2: offset 14.9 px (gain 0.50)
+[my_solution    32 s]   centre 8300 x it 3: offset 11.8 px (gain 0.50)
+[my_solution    34 s]   centre 8300 x it 4: offset 0.7 px (gain 0.50)
+[my_solution    35 s]   overview: candidate 1: nothing near the centre at 46 kx
+[my_solution    37 s]   centre 8300 x it 0: offset 13.2 px (gain 1.00)
+[my_solution    39 s]   centre 8300 x it 1: object not found near the expected place
+[my_solution    44 s]   centre 46000 x it 0: offset 31.1 px (gain 1.00)
+[my_solution    45 s]   centre 46000 x it 1: object not found near the expected place
+[my_solution    45 s] search: {'r_px': 140.0946108884992, 'confirmed': True}
+[my_solution    56 s]   wobbler 46000 x: focus at readback +36 nm (spread 34 nm, 8 points)
+[my_solution    59 s]   centre 46000 x it 0: offset 4.3 px (gain 1.00)
+[my_solution    60 s]   centre 46000 x it 1: offset 2.9 px (gain 0.50)
+[my_solution    61 s]   zoom 46000 x: centred True
+[my_solution    65 s]   centre 120000 x it 0: offset 6.0 px (gain 1.00)
+[my_solution    67 s]   centre 120000 x it 1: offset 2.5 px (gain 1.00)
+[my_solution    67 s]   zoom 120000 x: centred True
+[my_solution    71 s]   centre 245000 x it 0: offset 16.4 px (gain 1.00)
+[my_solution    73 s]   centre 245000 x it 1: offset 13.2 px (gain 1.00)
+[my_solution    76 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution    76 s]   zoom 245000 x: centred True
+[my_solution    78 s]   zoom 410000 x: no blob
+[my_solution    78 s] zoom: False
+[my_solution    87 s]   centre 245000 x it 0: offset 40.5 px (gain 1.00)
+[my_solution    89 s]   centre 245000 x it 1: offset 36.1 px (gain 0.50)
+[my_solution    91 s]   centre 245000 x it 2: offset 26.3 px (gain 0.50)
+[my_solution    93 s]   centre 245000 x it 3: object not found near the expected place
+[my_solution    95 s]   centre 245000 x it 4: offset 15.9 px (gain 0.25)
+[my_solution    97 s]   centre 245000 x it 5: offset 33.8 px (gain 0.25)
+[my_solution   107 s]   nbd beam 8300 x I 0.5600: r 2080 nm, off 24.2 px, current 3.07e+08 e/s
+[my_solution   115 s]   condenser stig round 0: |e| 0.971 -> 0.758, step (+0.492, -0.631), g 1.000
+[my_solution   116 s]   condenser stig round 1: |e| 0.758 -> 0.754, step (-0.306, +0.506), g 1.000
+[my_solution   117 s]   condenser stig round 2: |e| 0.754 -> 0.297, step (+0.115, -0.160), g 0.500
+[my_solution   118 s]   condenser stig round 3: |e| 0.297 -> 0.193, step (+0.019, -0.030), g 0.250
+[my_solution   119 s]   condenser stig round 4: |e| 0.193 -> 0.135, step (+0.011, -0.016), g 0.250
+[my_solution   119 s]   condenser stig round 5: |e| 0.135 -> 0.100, step (+0.006, -0.011), g 0.250
+[my_solution   120 s]   condenser stig: |e| 0.100
+[my_solution   125 s]   nbd beam 21500 x I 0.4962: r 460 nm, off 1.2 px, current 3.05e+08 e/s
+[my_solution   130 s]   nbd beam 46000 x I 0.4851: r 169 nm, off 1.9 px, current 3.02e+08 e/s
+[my_solution   135 s]   nbd beam 120000 x I 0.4816: r 73 nm, off 1.8 px, current 2.93e+08 e/s
+[my_solution   140 s]   nbd beam 245000 x I 0.4801: r 25 nm, off 1.7 px, current 2.9e+08 e/s
+[my_solution   143 s]   nbd beam: I 0.4798, r 14.2 nm, centred to 0.5 px at 245000 x
+[my_solution   150 s]   nbd dose: 9.71e+03 e/px/s at 590 mm -> CL 460 mm, 1.6e+04 e/px/s
+[my_solution   151 s]   general: 1 spots at (-0.04, -0.06): spot search
+[my_solution   190 s]   nbd spot search: nothing within 32 nm
+[my_solution   190 s]   general: pattern 1 at (-0.04, -0.06): 1 spots
+[my_solution   201 s]   general: pattern 2 at (0.96, -0.06): 6 spots
+[my_solution   214 s]   general: pattern 3 at (-0.04, 0.94): 0 spots
+[my_solution   214 s]   general: fewer than 2 patterns with a crystal, stop
+[my_solution   223 s]   zone axis: {'alpha': -0.039609305011274354, 'beta': -0.06063633835731791, 'n': 3, 'err_mrad': None, 'seconds': 144.75541591644287}
+[my_solution   223 s] zone axis: {'alpha': -0.039609305011274354, 'beta': -0.06063633835731791, 'n': 3, 'err_mrad': None, 'seconds': 144.75541591644287}
+[my_solution   230 s]   centre 245000 x it 0: offset 18.5 px (gain 0.50)
+[my_solution   235 s]   centre 245000 x it 1: object not found near the expected place
+[my_solution   238 s]   centre 245000 x it 2: object not found near the expected place
+[my_solution   260 s]   wobbler 245000 x: focus at readback +19 nm (spread 16 nm, 8 points)
+[my_solution   261 s] focus: readback -42 nm
+[my_solution   333 s] saved zone_axis_runs/Ag_nanoprisms/Ag_nanoprisms_hrtem_a-0.09_b-0.13_1797476081.npy
+{"sample": "Ag_nanoprisms", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": -0.08826994949277756, "beta_deg": -0.13011386548897225, "n_images": 1, "defocus_error_nm": 28.0, "focus": 0.72, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 332.9, "score": 0.0, "eucentric_error_start_um": 14.457177865455865, "error": null, "eucentric_error_end_um": 0.012298013658593732}
+
+score 0.0000
