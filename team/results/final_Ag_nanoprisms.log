@@ -1,0 +1,53 @@
+[my_solution    17 s]   wobbler 46000 x: focus at readback -14578 nm (spread 24 nm, 8 points)
+[my_solution    17 s] height (coarse): True
+[my_solution    21 s]   overview 8300 x tile 0: 108 objects, pick at 75 px from centre
+[my_solution    28 s]   centre 8300 x it 0: offset 14.9 px (gain 1.00)
+[my_solution    30 s]   centre 8300 x it 1: offset 26.9 px (gain 1.00)
+[my_solution    33 s]   centre 8300 x it 2: offset 11.5 px (gain 1.00)
+[my_solution    36 s]   centre 8300 x it 3: offset 7.5 px (gain 0.50)
+[my_solution    38 s]   centre 8300 x it 4: offset 24.9 px (gain 0.50)
+[my_solution    41 s]   centre 8300 x it 5: offset 25.5 px (gain 0.50)
+[my_solution    41 s]   overview: centring candidate 0 at 8300 x failed
+[my_solution    52 s]   centre 46000 x it 0: offset 39.0 px (gain 1.00)
+[my_solution    55 s]   centre 46000 x it 1: object not found near the expected place
+[my_solution    55 s] search: {'r_px': 89.45389874119518, 'confirmed': True}
+[my_solution    70 s]   wobbler 46000 x: focus at readback +57 nm (spread 38 nm, 8 points)
+[my_solution    77 s]   centre 46000 x it 0: offset 27.5 px (gain 1.00)
+[my_solution    81 s]   centre 46000 x it 1: offset 33.0 px (gain 1.00)
+[my_solution    84 s]   centre 46000 x it 2: offset 11.4 px (gain 1.00)
+[my_solution    87 s]   centre 46000 x it 3: object not found near the expected place
+[my_solution    94 s]   centre 46000 x it 0: offset 40.2 px (gain 1.00)
+[my_solution    97 s]   centre 46000 x it 1: object not found near the expected place
+[my_solution    97 s]   zoom 46000 x: centred True
+[my_solution   102 s]   centre 120000 x it 0: object not found near the expected place
+[my_solution   102 s]   zoom 120000 x: centred True
+[my_solution   105 s]   zoom 245000 x: no blob
+[my_solution   105 s] zoom: False
+[my_solution   133 s]   nbd beam 8300 x I 0.5600: r 2080 nm, off 24.3 px, current 3.04e+08 e/s
+[my_solution   146 s]   condenser stig round 0: |e| 0.971 -> 0.758, step (+0.491, -0.631), g 1.000
+[my_solution   147 s]   condenser stig round 1: |e| 0.758 -> 0.754, step (-0.305, +0.507), g 1.000
+[my_solution   148 s]   condenser stig round 2: |e| 0.754 -> 0.297, step (+0.115, -0.160), g 0.500
+[my_solution   149 s]   condenser stig round 3: |e| 0.297 -> 0.193, step (+0.019, -0.030), g 0.250
+[my_solution   151 s]   condenser stig round 4: |e| 0.193 -> 0.135, step (+0.011, -0.016), g 0.250
+[my_solution   152 s]   condenser stig round 5: |e| 0.135 -> 0.100, step (+0.006, -0.011), g 0.250
+[my_solution   178 s]   condenser stig: |e| 0.024
+[my_solution   186 s]   nbd beam 21500 x I 0.4962: r 460 nm, off 1.1 px, current 3.04e+08 e/s
+[my_solution   193 s]   nbd beam 46000 x I 0.4851: r 170 nm, off 1.8 px, current 3.04e+08 e/s
+[my_solution   199 s]   nbd beam 120000 x I 0.4815: r 76 nm, off 1.8 px, current 3.04e+08 e/s
+[my_solution   208 s]   nbd beam 245000 x I 0.4799: r 33 nm, off 0.0 px, current 3.03e+08 e/s
+[my_solution   211 s]   nbd beam: I 0.4793, r 15.4 nm, centred to 0.0 px at 245000 x
+[my_solution   220 s]   nbd dose: 1.42e+04 e/px/s at 590 mm -> CL 460 mm, 2.34e+04 e/px/s
+[my_solution   222 s]   general: 0 spots at (-0.08, -0.03): spot search
+[my_solution   263 s]   nbd spot search: nothing within 32 nm
+[my_solution   263 s]   general: pattern 1 at (-0.08, -0.03): 0 spots
+[my_solution   274 s]   general: pattern 2 at (0.92, -0.03): 0 spots
+[my_solution   284 s]   general: pattern 3 at (-0.08, 0.97): 0 spots
+[my_solution   284 s]   general: fewer than 2 patterns with a crystal, stop
+[my_solution   292 s]   zone axis: {'alpha': -0.07739757087727493, 'beta': -0.027837722076412275, 'n': 3, 'err_mrad': None, 'seconds': 187.6588568687439}
+[my_solution   292 s] zone axis: {'alpha': -0.07739757087727493, 'beta': -0.027837722076412275, 'n': 3, 'err_mrad': None, 'seconds': 187.6588568687439}
+[my_solution   309 s]   wobbler 245000 x: focus at readback +74 nm (spread 63 nm, 8 points)
+[my_solution   309 s] focus: readback 13 nm
+[my_solution   322 s] saved zone_axis_runs_final/Ag_nanoprisms/Ag_nanoprisms_hrtem_a-0.15_b-0.05_1797480767.npy
+{"sample": "Ag_nanoprisms", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": -0.15492876697108438, "beta_deg": -0.048614074969361376, "n_images": 1, "defocus_error_nm": 56.2, "focus": 0.438, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 322.2, "score": 0.0, "eucentric_error_start_um": 14.500042847612008, "error": null, "eucentric_error_end_um": -0.020865509576296404}
+
+score 0.0000
