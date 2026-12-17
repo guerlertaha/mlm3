@@ -1212,6 +1212,7 @@ ZONE_CRYSTAL = {"MgO_small_cubes": "MgO", "MgO_cubes_on_lacey": "MgO"}     # [00
 GENERAL_MATS = {"Au_on_holey_carbon": ["Au"], "FeOx_core_shell": ["Fe2O3_hematite", "FeO"], "Ag_nanoprisms": ["Ag", "hBN"],
                 "needles_on_holey": ["ZnO"], "nanotubes_on_lacey": ["graphite"], "MgO_Au_ZnO_powder": ["MgO", "Au", "ZnO"]}
 TILT_LIMIT_DEG = 25.0                      # |alpha|, |beta| allowed for a target zone
+GEN_LAST = []                              # (pattern, alpha, beta, pxi) of the last align_general run (dev)
 
 
 def _orient():
@@ -1286,6 +1287,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         if recentre is not None:
             recentre()
         pat, pxi = nbd_pattern(m, log=log); n[0] += 1; pxi_[0] = pxi
+        GEN_LAST.append((pat, a, b, pxi))
         P = O.prepare(pat)
         if len(P["spots"]) < min_spots:
             log("  general: %d spots at (%.2f, %.2f): spot search" % (len(P["spots"]), a, b))
@@ -1308,7 +1310,7 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
             fit.off = best["off"]
         fit.mat = best["mat"]
         return best
-    fit.off = None; fit.mat = None
+    fit.off = None; fit.mat = None; GEN_LAST.clear()
     p = m.specimen.stage.position; a0, b0 = math.degrees(p.a), math.degrees(p.b)
     try:
         take(a0, b0); take(a0 + d_test, b0); take(a0, b0 + d_test)
@@ -1317,13 +1319,15 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
         r = fit(); M = O.material(r["mat"]); ab = (a0, b0 + d_test); zone = None; err = None
         for it in range(max_iter):
             z = pick_zone(r["Rs"], M, ab, prefer=zone)
+            if z is None and zone is not None:
+                z = pick_zone(r["Rs"], M, ab)              # the refit moved the zone out of reach: pick again
             if z is None:
                 log("  general: no zone within the tilt limits"); break
             zone = z[0]
             uvw, e = O.zone_tilt(O.stage_rot(*ab) @ r["Rs"], M, zone)
             err = float(np.hypot(*e))
-            log("  general %d: %s score %.3f t %.0f per %s: zone %s at (%.2f, %.2f), %.1f mrad from (%.2f, %.2f)" % (
-                it, r["mat"], r["score"], r["t"], np.round(r["per"], 2), list(zone), z[1][0], z[1][1], err, ab[0], ab[1]))
+            log("  general %d: %s score %.3f t %.0f per %s off %s: zone %s at (%.2f, %.2f), %.1f mrad from (%.2f, %.2f)" % (
+                it, r["mat"], r["score"], r["t"], np.round(r["per"], 2), np.round(r["off"], 1), list(zone), z[1][0], z[1][1], err, ab[0], ab[1]))
             if err < tol_mrad:
                 break
             dab = np.array(z[1]) - np.array(ab); ln = float(np.hypot(*dab))
@@ -1347,7 +1351,8 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
     Ends in imaging mode with the imaging beam, particle centred at 245 kx. Returns a summary dict.
     Specimens other than MgO: not handled yet (returns without tilting)."""
     sample = SAMPLE if sample is None else sample
-    if sample not in ZONE_CRYSTAL and ZONE_ESTIMATOR.get(sample) is None and estimator is None:
+    general = sample not in ZONE_CRYSTAL and sample in GENERAL_MATS and estimator is None
+    if sample not in ZONE_CRYSTAL and not general and ZONE_ESTIMATOR.get(sample) is None and estimator is None:
         log("  zone axis: no model for %s, skipped" % sample); return dict(skipped=True)
     t0 = time.time()
     p = m.specimen.stage.position
@@ -1378,7 +1383,10 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
         nbd_beam_setup(m, log=log); nbd_beam_widen(m, log=log)
     finally:
         imaging_beam(m)
-    r = align_loop(m, recentre=rc, log=log, cryst=ZONE_CRYSTAL.get(sample, sample), estimator=estimator)
+    if general:
+        r = align_general(m, GENERAL_MATS[sample], recentre=rc, log=log)
+    else:
+        r = align_loop(m, recentre=rc, log=log, cryst=ZONE_CRYSTAL.get(sample, sample), estimator=estimator)
     r["seconds"] = time.time() - t0
     log("  zone axis: %s" % r)
     return r

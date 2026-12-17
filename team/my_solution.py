@@ -50,6 +50,7 @@ ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0
 
 
 ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey"}       # align_zone_axis fits rock-salt [001] (pc2)
+GENERAL_SAMPLES = {"Au_on_holey_carbon", "FeOx_core_shell", "Ag_nanoprisms"}   # align_general (pc2, nbd_orient)
 
 
 def centre_nearest(m, mag, dfu=-8.0, t=1.0):
@@ -122,7 +123,7 @@ def run(m, sample, out_dir):
         log("zoom:", steps["zoom"])
 
         # 5. zone axis (pc2): as in test_align.py --own (beam set-up, wide beam, closed loop with own recentring)
-        if sample in ZONE_SAMPLES:
+        if sample in ZONE_SAMPLES or sample in GENERAL_SAMPLES:
             try:
                 steps["zone_axis"] = zone_axis(m, sample)
             except Exception as ex:                           # keep going: centred and focused still counts

@@ -43,6 +43,10 @@ for seed in [int(a) for a in sys.argv[2:] if a.isdigit()] or [11]:
         t1 = time.time()
         r = L.align_general(m, MATS, recentre=own_centre if OWN else truth_centre)
         mz = mis(); fr = json.loads(cfg.get_value("twin.camlog"))["frames"]
+        import numpy as np
+        for k, (pat, a, b, pxi) in enumerate(L.GEN_LAST):
+            np.savez_compressed("data/gen_%s_s%d_%d.npz" % (S, seed, k), pat=pat.astype(np.float32), px=pxi, mrad_per_px=pxi * L.LAM_NM * 1e3,
+                                meta=json.dumps(dict(sample=S, seed=seed, alpha=a, beta=b, R=R, material=q["material"]), default=float))
         est = r.get("err_mrad"); est = float("nan") if est is None else est
         print("seed %d RESULT %s: true misorientation %.1f mrad %s (estimate %.1f, zone %s, %s), %d patterns, align %.0f s, total %.0f s; camera over %d damage %d" % (
             seed, S, mz[0], mz[1], est, r.get("uvw"), r.get("mat"), r.get("n") or 0, time.time() - t1, time.time() - T0,
