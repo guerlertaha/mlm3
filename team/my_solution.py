@@ -36,11 +36,16 @@ _T0 = [time.time()]
 
 
 def height_coarse(m):
+    """Height from the 46 kx wobbler; returns the z move (m), or None if the field had no structure."""
     r = L.focus_wobbler(m, mag=46000, tilt_mrad=2.0, rounds=((-3000, -2000, 2000, 3000),), log=log)
     if r is None:
-        return False
+        return None
     L.move_rel(m, dz=r)                                       # readback stays; height error -> ~0
-    return True
+    return r
+
+
+# zoom ladders: (magnification, defocus um, exposure s). Nanotubes (~2.5 nm wide) need much stronger defocus.
+ZOOM_BY_SAMPLE = {"nanotubes_on_lacey": ((46000, -12.0, 1.0), (120000, -6.0, 1.0), (245000, -3.0, 2.0), (410000, -2.0, 2.0))}
 
 
 ZONE_SAMPLES = {"MgO_small_cubes", "MgO_cubes_on_lacey"}       # align_zone_axis fits rock-salt [001] (pc2)
@@ -79,7 +84,8 @@ def run(m, sample, out_dir):
     L.tilt_abs(m, 0.0, 0.0)
 
     # 1. coarse height on anything in the field (retried after the search if the field was empty)
-    steps["height_coarse"] = height_coarse(m)
+    dz1 = height_coarse(m)
+    steps["height_coarse"] = dz1 is not None
     log("height (coarse):", steps["height_coarse"])
 
     # 2. search and centre at 46 kx
@@ -89,7 +95,13 @@ def run(m, sample, out_dir):
 
     if pick is not None:
         # 3. fine height on the object, then recentre (the z move shifts the field a little)
-        if height_coarse(m):
+        dz2 = height_coarse(m)
+        if dz2 is not None and (dz1 is None or abs(dz2) > 2e-6):
+            # the search ran at a large height error: the field moved with the z correction -> search again
+            log("height moved %.1f um after the search: searching again" % (dz2 * 1e6))
+            p2 = L.overview_search(m, log=log)
+            pick = p2 or pick
+        elif dz2 is not None:
             L.set_mag(m, 46000)
             im, px = L.search_shot(m, 46000, defocus_um=-8.0, t=1.0)
             ps = L.find_objects(im, px)
@@ -103,7 +115,7 @@ def run(m, sample, out_dir):
         if sample in ZONE_SAMPLES:
             steps["zoom"] = "skipped"
         else:
-            steps["zoom"] = L.zoom_and_centre(m, log=log)
+            steps["zoom"] = L.zoom_and_centre(m, zoom=ZOOM_BY_SAMPLE.get(sample, L.ZOOM), log=log)
         log("zoom:", steps["zoom"])
 
         # 5. zone axis (pc2): as in test_align.py --own (beam set-up, wide beam, closed loop with own recentring)
