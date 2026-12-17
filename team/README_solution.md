@@ -135,3 +135,17 @@ is therefore a noisy estimate: Au gave 0.715 once and 0 (θ 30 mrad on another p
   mostly Friedel pairs g/−g rather than the Laue arc, so the tilt magnitude is not measurable. The pair normal gives
   the direction (MgO ~4° median error), but the sign is a coin flip. Kikuchi lines are too weak for 5–60 nm particles.
 - **Wall time:** 200–800 s per specimen (time factor 0.7–0.9), dominated by the NBD beam set-up (~3 min).
+
+## Next steps (with evidence from offline tests on recorded patterns)
+- **Trust the MgO intensity fit only if the second minimum is clearly worse.** On 25 recorded small-cube patterns with
+  known θ (9–92 mrad), `res2/res ≥ 1.5` marked 9 fits and 8 of them were right. Below 1.5, 8 of 16 were wrong, mostly at
+  θ ≥ 45 mrad. The wrong minimum is usually not exactly −v (only 2 of 25), so "try −v" is not enough.
+  - Plan: coarse approach with a joint multi-tilt fit (as `align_general`), then the [001] intensity loop near the zone.
+  - A thickness grid of 6–60 nm instead of 6–33 nm costs no accuracy on thin cubes.
+- **Joint-fit score is not a measure of correctness.** `score_R` only checks predicted positions and does not penalise
+  unexplained spots. 13 of 30 offline Au fits scored ≥ 0.9 with errors > 10 mrad, and hBN scored 0.976 on pure Ag
+  data. The fix is a metric with both precision and recall. Five patterns never hurt and helped twice (kept).
+- **Shorten the NBD set-up.** It takes 2.5–5 min on small cubes and 4.5–9 min on lacey (condenser stigmation, centring
+  at 8.3 kx). Halving it gives lacey about +8 % relative through the time factor.
+- **Midpoint centring for elongated objects** (needles, nanotubes): find both tips at 46 kx, centre each at 410 kx,
+  move to the mean of the two stage positions.
