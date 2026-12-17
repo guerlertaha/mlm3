@@ -1,0 +1,34 @@
+[my_solution    16 s]   wobbler 46000 x: focus at readback -15692 nm (spread 53 nm, 8 points)
+[my_solution    16 s] height (coarse): True
+[my_solution    18 s]   overview 46000 x tile 0: nothing
+[my_solution    20 s]   overview 46000 x tile 1: nothing
+[my_solution    21 s]   overview 46000 x tile 2: nothing
+[my_solution    22 s]   overview 46000 x tile 3: nothing
+[my_solution    24 s]   overview 46000 x tile 4: nothing
+[my_solution    25 s]   overview 46000 x tile 5: nothing
+[my_solution    26 s]   overview 46000 x tile 6: nothing
+[my_solution    28 s]   overview 46000 x tile 7: nothing
+[my_solution    29 s]   overview 46000 x tile 8: nothing
+[my_solution    30 s]   overview 46000 x tile 9: nothing
+[my_solution    32 s]   overview 46000 x tile 10: nothing
+[my_solution    33 s]   overview 46000 x tile 11: nothing
+[my_solution    34 s]   overview 46000 x tile 12: nothing
+[my_solution    36 s]   overview 46000 x tile 13: nothing
+[my_solution    37 s]   overview 46000 x tile 14: nothing
+[my_solution    38 s]   overview 46000 x tile 15: nothing
+[my_solution    39 s]   overview 46000 x tile 16: nothing
+[my_solution    41 s]   overview 46000 x tile 17: nothing
+[my_solution    42 s]   overview 46000 x tile 18: nothing
+[my_solution    43 s]   overview 46000 x tile 19: nothing
+[my_solution    45 s]   overview 46000 x tile 20: nothing
+[my_solution    46 s]   overview 46000 x tile 21: nothing
+[my_solution    47 s]   overview 46000 x tile 22: nothing
+[my_solution    49 s]   overview 46000 x tile 23: nothing
+[my_solution    50 s]   overview 46000 x tile 24: nothing
+[my_solution    50 s] search: None
+[my_solution    66 s]   wobbler 245000 x: focus at readback +73 nm (spread 37 nm, 8 points)
+[my_solution    67 s] focus: readback 13 nm
+[my_solution    80 s] saved zone_axis_runs_final/nanotubes_on_lacey/nanotubes_on_lacey_hrtem_a-0.08_b0.00_1797480953.npy
+{"sample": "nanotubes_on_lacey", "found": false, "centre_offset_fraction": null, "misorientation_mrad": null, "zone_axis": null, "alpha_deg": -0.0750968285260879, "beta_deg": 0.0, "n_images": 1, "defocus_error_nm": 24.6, "focus": 0.754, "overexposed_frames": 0, "damage_risk_frames": 0, "camera": 1.0, "seconds": 79.8, "score": 0.0, "eucentric_error_start_um": 15.640284818641398, "error": null, "eucentric_error_end_um": -0.05169830315771762}
+
+score 0.0000
