@@ -98,8 +98,12 @@ def run(m, sample, out_dir):
                 L.centre_on(m, 46000, near, defocus_um=-8.0, t=1.0, log=log)
         steps["height_fine"] = True
 
-        # 4. zoom in, recentring at each step
-        steps["zoom"] = L.zoom_and_centre(m, log=log)
+        # 4. zoom in, recentring at each step. MgO: skipped, align_zone_axis centres at 245 kx itself (the 46 kx
+        #    centring brings the cube within ~100 nm, inside the 245 kx field) and nbd_search covers +-24 nm.
+        if sample in ZONE_SAMPLES:
+            steps["zoom"] = "skipped"
+        else:
+            steps["zoom"] = L.zoom_and_centre(m, log=log)
         log("zoom:", steps["zoom"])
 
         # 5. zone axis (pc2): as in test_align.py --own (beam set-up, wide beam, closed loop with own recentring)
