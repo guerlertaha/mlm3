@@ -107,8 +107,17 @@ def run(m, sample, out_dir):
             f.defocus = L.SCHERZER_NM * 1e-9
         except Exception:
             pass
-    # 7. HRTEM
-    path = save_hrtem(m, sample, out_dir)
+    # 7. HRTEM (one retry in imaging mode: an exception here would cost the sample, koord review)
+    try:
+        path = save_hrtem(m, sample, out_dir)
+    except Exception as ex:
+        log("save_hrtem failed:", repr(ex), "- retry in imaging mode")
+        try:
+            m.optics.projector_mode = ProjectorMode.IMAGING
+            L.imaging_beam(m)
+        except Exception:
+            pass
+        path = save_hrtem(m, sample, out_dir)
     log("saved", path)
     return {"images": [path], "steps": steps}
 
