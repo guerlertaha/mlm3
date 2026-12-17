@@ -1494,6 +1494,13 @@ def centre_by_beam_shift(m, bs_start, mag=245000, log=print):
     if np.hypot(*dpx) * px > 60e-9:                        # implausible (> 60 nm): leave it
         log("  centre by beam shift: %.0f nm, skipped" % (np.hypot(*dpx) * px * 1e9)); return
     d = np.asarray(M, float) @ (-dpx)
+    want = np.hypot(*dpx) * px                              # m: the offset seen in the frame
+    have = float(np.hypot(*d))
+    if want > 0 and have > 0 and not (0.67 < have / want < 1.5):
+        # the matrix length is off (logs: 24 nm offset -> 68 nm move lost the lacey cube; 48 nm -> 11 nm):
+        # keep its direction, use the measured length (pc1, 04:52)
+        log("  centre by beam shift: move %.1f nm for a %.1f nm offset -> rescaled" % (have * 1e9, want * 1e9))
+        d = d * (want / have)
     move_rel_bl(m, dx=float(d[0]), dy=float(d[1]))
     NBD["bs"] = bs_start
     log("  centre by beam shift: particle at %s px (%.1f nm) -> stage move %s nm" % (np.round(dpx, 1), np.hypot(*dpx) * px * 1e9, np.round(d * 1e9, 1)))
