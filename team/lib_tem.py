@@ -1480,6 +1480,34 @@ def align_general(m, mats, recentre=None, log=print, d_test=1.0, max_iter=8, tol
     return dict(alpha=ab[0], beta=ab[1], uvw=list(zone) if zone else None, err_mrad=err, n=n[0], score=r["score"], mat=r["mat"])
 
 
+BS_REF = {}      # dev-centre: align_zone_axis (MgO only) sets "ref": closed-loop beam-shift centring against it
+
+def recentre_ref_to(m, ref, tgt, it=4, tol_px=2.0, log=print):
+    """recentre_ref with a target: the reference point tgt (rows, cols from the centre) ends at the frame centre.
+    Closed loop by phase correlation, Broyden-corrected; calibrates fresh when the matrix scale is implausible
+    (the 245 kx matrix drifts with every centring: A/B logs 41.7 nm for a 17.3 nm offset, 1.1 nm for 12 nm)."""
+    mag, px = ref["mag"], ref["px"]
+    M = _CAL.get(round(mag)); M = scaled_matrix(mag, px) if M is None else M
+    sv = None if M is None else np.linalg.svd(np.asarray(M, float), compute_uv=False) / px
+    if sv is None or not (0.6 < sv.min() and sv.max() < 1.6 and sv.max() / sv.min() < 1.5):
+        log("  recentre to target: matrix off %s, calibrating" % (None if sv is None else np.round(sv, 2)))
+        M = calibrate(m, mag, ref["dfu"], t=ref["t"])
+    M = np.array(M, float); tgt = np.asarray(tgt, float); prev = None; e = tgt
+    for k in range(it):
+        im, _ = search_shot(m, mag, defocus_um=ref["dfu"], t=ref["t"])
+        sft = xcorr_shift(im, ref["im"])
+        if prev is not None and np.hypot(*(sft - prev[0])) > 3:
+            seen = sft - prev[0]; M = M + np.outer(prev[1] - M @ seen, seen) / float(seen @ seen)
+        e = sft + tgt
+        log("  recentre to target %s px: error %.1f px" % (np.round(tgt, 1), np.hypot(*e)))
+        if np.hypot(*e) < tol_px:
+            break
+        d = -(M @ e); lim = 0.15 * 512 * px
+        if np.hypot(*d) > lim:
+            d *= lim / np.hypot(*d)
+        move_rel_bl(m, dx=float(d[0]), dy=float(d[1])); prev = (sft, d)
+    return float(np.hypot(*e))
+
 def centre_by_beam_shift(m, bs_start, mag=245000, log=print):
     """The spot search found the particle under the NBD beam at NBD['bs']; the beam at bs_start sits at the image
     centre. Move the stage by the corresponding picture offset (NBD J: beam shift -> 512 px frame at mag) so that
@@ -1496,6 +1524,16 @@ def centre_by_beam_shift(m, bs_start, mag=245000, log=print):
     px = NBD.get("px") or _PX.get(round(mag)) or 0.0
     if np.hypot(*dpx) * px > 60e-9:                        # implausible (> 60 nm): leave it
         log("  centre by beam shift: %.0f nm, skipped" % (np.hypot(*dpx) * px * 1e9)); return
+    ref = BS_REF.get("ref")
+    if ref is not None and round(ref["mag"]) == round(mag):
+        res = recentre_ref_to(m, ref, dpx, log=log)
+        if res < 4.0:
+            ref.update(make_ref(m, ref["mag"], ref["dfu"], ref["t"]))   # later recentres keep the new framing
+            log("  centre by beam shift (closed loop): %.1f nm offset, residual %.1f px, new reference" % (np.hypot(*dpx) * px * 1e9, res))
+        else:
+            log("  centre by beam shift (closed loop): residual %.1f px, back to the old framing" % res)
+            recentre_ref(m, ref, log=log)
+        NBD["bs"] = bs_start; return
     d = np.asarray(M, float) @ (-dpx)
     want = np.hypot(*dpx) * px                              # m: the offset seen in the frame
     have = float(np.hypot(*d))
@@ -1522,6 +1560,7 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
     if sample not in ZONE_CRYSTAL and not general and ZONE_ESTIMATOR.get(sample) is None and estimator is None:
         log("  zone axis: no model for %s, skipped" % sample); return dict(skipped=True)
     t0 = time.time()
+    BS_REF.clear()                                         # dev-centre: no stale reference from an earlier sample
     p = m.specimen.stage.position
     if abs(math.degrees(p.a)) > 0.05 or abs(math.degrees(p.b)) > 0.05:
         # before the reference frame: from up to 6 deg, a height error moves the particle by z sin(tilt)
@@ -1565,6 +1604,7 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
     else:
         bs0 = NBD.get("bs")
         r = None
+        BS_REF["ref"] = ref                                    # dev-centre: closed-loop beam-shift centring (MgO only)
         if MGO_COARSE_GENERAL and estimator is None:
             # dev (pc1, 17 Dec): the [001] intensity fit gives wrong estimates far from the zone (bias test, lacey
             # 2027: 20-85 mrad for truth 5-60). Coarse approach by the joint multi-tilt fit first; the [001] loop
@@ -1589,6 +1629,7 @@ def align_zone_axis(m, log=print, mag=245000, sample=None, estimator=None):
                 centre_by_beam_shift(m, bs0, log=log); r["centred_by_bs"] = True
             except Exception as ex:
                 log("  centre by beam shift failed: %r" % (ex,))
+    BS_REF.clear()
     r["seconds"] = time.time() - t0
     log("  zone axis: %s" % r)
     return r
