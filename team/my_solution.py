@@ -56,6 +56,8 @@ GENERAL_SAMPLES = {"Au_on_holey_carbon", "FeOx_core_shell", "Ag_nanoprisms"}   #
 def centre_nearest(m, mag, dfu=-8.0, t=1.0):
     im, px = L.search_shot(m, mag, defocus_um=dfu, t=t)
     ps = L.find_objects(im, px)
+    if L.SAMPLE == "MgO_Au_ZnO_powder":      # stay on the MgO cube, not an Au sphere next to it (koord)
+        ps = [p for p in ps if p.get("d_nm", 0) >= 18.0] or ps
     if ps:
         return L.centre_on(m, mag, min(ps, key=lambda p: p["r_px"]), defocus_um=dfu, t=t, log=log)
     return False
